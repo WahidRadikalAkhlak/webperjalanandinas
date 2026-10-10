@@ -60,7 +60,9 @@
                 <h4 class="font-bold text-slate-800 text-sm">Aktivitas Perjalanan Dinas Terkini</h4>
                 <p class="text-xs text-slate-400">Sinkron langsung dari database pusat</p>
             </div>
-            <a href="{{ route('dashboard') }}" class="text-xs text-sky-600 font-semibold hover:underline">Semua Riwayat &rarr;</a>
+            @if(in_array(Auth::user()->role, ['atasan', 'admin', 'pimpinan']))
+            <a href="{{ route('approvals.index') }}" class="text-xs text-sky-600 font-semibold hover:underline">Kelola di Persetujuan &rarr;</a>
+            @endif
         </div>
 
         <div class="overflow-x-auto">
@@ -72,30 +74,50 @@
                         <th class="px-6 py-3.5">Tujuan</th>
                         <th class="px-6 py-3.5">Tanggal</th>
                         <th class="px-6 py-3.5 text-center">Status</th>
+                        <th class="px-6 py-3.5 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($trips as $t)
-                    <tr class="hover:bg-slate-50/80">
+                    <tr class="hover:bg-slate-50/80 transition">
                         <td class="px-6 py-4 font-bold text-slate-800">{{ $t->nomor_surat }}</td>
                         <td class="px-6 py-4 text-slate-700 max-w-xs truncate">{{ $t->maksud_tujuan }}</td>
                         <td class="px-6 py-4 text-slate-600">{{ $t->tujuan_kota }}</td>
                         <td class="px-6 py-4 text-slate-500">{{ $t->tanggal_berangkat }} s/d {{ $t->tanggal_kembali }}</td>
                         <td class="px-6 py-4 text-center">
-                            @if($t->status === 'Selesai')
+                            @if($t->dynamic_status === 'Selesai')
                                 <span class="px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">Selesai</span>
-                            @elseif($t->status === 'Berlangsung')
+                            @elseif($t->dynamic_status === 'Berlangsung')
                                 <span class="px-2.5 py-1 rounded-full font-bold bg-sky-100 text-sky-800">Berlangsung</span>
+                            @elseif($t->dynamic_status === 'Akan Datang')
+                                <span class="px-2.5 py-1 rounded-full font-bold bg-purple-100 text-purple-800">Akan Datang</span>
+                            @elseif($t->dynamic_status === 'Menunggu Berkas SPJ')
+                                <span class="px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-800">Menunggu SPJ</span>
                             @elseif(str_contains(strtolower($t->status), 'revisi'))
                                 <span class="px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-800">Perlu Revisi</span>
                             @else
                                 <span class="px-2.5 py-1 rounded-full font-bold bg-indigo-100 text-indigo-800">Menunggu</span>
                             @endif
                         </td>
+                        <td class="px-6 py-4 text-center">
+                            @if(in_array(Auth::user()->role, ['atasan', 'admin', 'pimpinan']))
+                                <!-- Tombol Khusus Atasan untuk Periksa & Setujui -->
+                                <a href="{{ route('approvals.show', $t->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-[11px] shadow-2xs transition">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <span>Periksa</span>
+                                </a>
+                            @else
+                                <!-- Tombol Pegawai untuk Cek Dokumen -->
+                                <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px] transition">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span>Cetak ST</span>
+                                </a>
+                            @endif
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada riwayat tugas dinas.</td>
+                        <td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada riwayat tugas dinas.</td>
                     </tr>
                     @endforelse
                 </tbody>

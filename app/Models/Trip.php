@@ -2,47 +2,62 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Trip extends Model
 {
-    protected $table = 'trips';
+    use HasFactory;
 
-    protected $fillable = [
-        'nomor_surat',
-        'user_id',
-        'maksud_tujuan',
-        'bidang_tujuan',
-        'asal_kota',
-        'provinsi_tujuan',
-        'tujuan_kota',
-        'tanggal_berangkat',
-        'tanggal_kembali',
-        'jumlah_hari',
-        'moda_transportasi',
-        'sumber_anggaran',
-        'status',
-        'catatan_revisi',
-        'laporan_hasil',
-        'tgl_selesai_laporan',
-        'tte_signer_name',
-        'tte_signer_nip',
-        'tte_signed_at',
-        'tte_verify_token',
-    ];
+    protected $guarded = ['id'];
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 
     public function members()
     {
-        return $this->hasMany(TripMember::class, 'trip_id');
+        return $this->hasMany(TripMember::class);
     }
 
     public function budgets()
     {
-        return $this->hasMany(TripBudget::class, 'trip_id');
+        return $this->hasMany(TripBudget::class);
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(TripDocument::class);
+    }
+
+    // Accessor status dinamis berdasarkan tanggal & kondisi riil
+    public function getDynamicStatusAttribute()
+    {
+        if ($this->status === 'Menunggu' || str_contains(strtolower($this->status), 'revisi') || $this->status === 'Ditolak') {
+            return $this->status;
+        }
+
+        if ($this->status === 'Selesai') {
+            return 'Selesai';
+        }
+
+        $today = Carbon::today();
+        $berangkat = Carbon::parse($this->tanggal_berangkat);
+        $kembali = Carbon::parse($this->tanggal_kembali);
+
+        // Jika sudah disetujui tapi belum hari H keberangkatan
+        if ($today->lt($berangkat)) {
+            return 'Akan Datang';
+        }
+        // Jika sedang berada dalam rentang dinas
+        elseif ($today->gte($berangkat) && $today->lte($kembali)) {
+            return 'Berlangsung';
+        }
+        // Jika tanggal perjadin telah lewat namun belum rampung SPJ
+        else {
+            return 'Menunggu Berkas SPJ';
+        }
     }
 }

@@ -21,10 +21,19 @@ class DocumentController extends Controller
     }
 
     // 1. Cetak Surat Tugas (ST) + Lampiran
+    // 1. Cetak Surat Tugas (ST) + Lampiran
     public function printSuratTugas($id = null)
     {
-        $trip = $id ? Trip::with(['members.user', 'user'])->findOrFail($id) : Trip::with(['members.user', 'user'])->latest()->first();
-        return view('templates.print_st', compact('trip'));
+        $trip = $id
+            ? Trip::with(['members.user', 'user'])->findOrFail($id)
+            : Trip::with(['members.user', 'user'])->latest()->first();
+
+        // Ambil data Kepala Kantor Wilayah dari database (berdasarkan jabatan Kakanwil atau ID 2)
+        $kakanwil = \App\Models\User::where('jabatan', 'like', '%Kepala Kantor Wilayah%')
+            ->orWhere('id', 2)
+            ->first();
+
+        return view('templates.print_st', compact('trip', 'kakanwil'));
     }
 
     // 2. Cetak SPD (Lembar Depan 10 Butir)
