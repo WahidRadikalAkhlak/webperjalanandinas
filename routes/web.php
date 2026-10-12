@@ -24,6 +24,7 @@ Route::middleware(['auth'])->group(function () {
     // Pengajuan Perjalanan Dinas (Alur 2 Langkah)
     Route::get('/trips/create', [TripController::class, 'create'])->name('trips.create');
     Route::post('/trips', [TripController::class, 'store'])->name('trips.store');
+    Route::get('/trips/{id}', [TripController::class, 'show'])->name('trips.show');
     Route::get('/trips/{id}/upload-docs', [TripController::class, 'uploadStep'])->name('trips.upload');
     Route::post('/trips/{id}/upload-docs', [TripController::class, 'storeUpload'])->name('trips.upload.store');
 

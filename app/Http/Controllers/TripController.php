@@ -162,4 +162,28 @@ class TripController extends Controller
 
         return redirect()->route('dashboard')->with('success', "Pengajuan Perjalanan Dinas {$trip->nomor_surat} beserta " . count($filePaths) . " berkas dokumen berhasil dikirim ke atasan penyetuju.");
     }
+
+    // Tampilkan Detail Pengajuan untuk Pegawai
+    public function show($id)
+    {
+        $user = Auth::user();
+
+        // Ambil data trip beserta relasinya
+        $trip = Trip::with(['user', 'budgets', 'members.user', 'documents'])->findOrFail($id);
+
+        // Keamanan: Pegawai hanya bisa melihat pengajuan miliknya atau jika dia anggota tim
+        $isMember = $trip->members->pluck('user_id')->contains($user->id);
+        if ($trip->user_id !== $user->id && !$isMember && !in_array($user->role, ['atasan', 'admin', 'pimpinan'])) {
+            return redirect()->route('dashboard')->with('error', 'Anda tidak memiliki akses ke pengajuan ini.');
+        }
+
+        // Dekode file lampiran pendukung
+        $files = [];
+        if ($trip->file_lampiran) {
+            $decoded = json_decode($trip->file_lampiran, true);
+            $files = is_array($decoded) ? $decoded : [$trip->file_lampiran];
+        }
+
+        return view('trips.show', compact('trip', 'files'));
+    }
 }

@@ -21,39 +21,22 @@
         </div>
     </div>
 
-    <!-- TEMPLATE DOKUMEN PRA-PERJALANAN (OTOMATIS MUNCUL DI SINI) -->
+    <!-- DRAF DOKUMEN USULAN PRA-PERJALANAN (HANYA SPD & VISUM) -->
     <div class="space-y-4">
         <div class="border-b border-slate-200 pb-2 flex items-center justify-between">
-            <h4 class="font-bold text-slate-900 text-sm">Draft Dokumen Sebelum Perjalanan (Otomatis Terbentuk dari Input Anda)</h4>
-            <span class="text-xs text-slate-500">Siap dipratinjau & dicetak</span>
+            <h4 class="font-bold text-slate-900 text-sm">Draf Dokumen Usulan Perjalanan Dinas (SPD)</h4>
+            <span class="text-xs text-slate-500">Periksa lembar usulan SPD sebelum dikirim ke atasan</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <!-- 1. Surat Tugas (ST) & Lampiran -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-                <div>
-                    <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg mb-3">
-                        <i class="fa-solid fa-file-contract"></i>
-                    </div>
-                    <h5 class="font-bold text-slate-800 text-xs">Surat Tugas (ST) & Lampiran Tim</h5>
-                    <p class="text-[11px] text-slate-500 mt-1">Daftar {{ $trip->members->count() }} orang pelaksana otomatis termuat di tabel lampiran.</p>
-                </div>
-                <div class="mt-4 pt-3 border-t border-slate-100">
-                    <a href="{{ route('templates.print.st', $trip->id) }}" target="_blank" class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
-                        <i class="fa-solid fa-print"></i>
-                        <span>Pratinjau / Cetak ST</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- 2. SPD Lembar Depan -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- 1. SPD Lembar Depan -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
                 <div>
                     <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3">
                         <i class="fa-solid fa-id-card"></i>
                     </div>
-                    <h5 class="font-bold text-slate-800 text-xs">SPD Lembar Depan (10 Butir)</h5>
-                    <p class="text-[11px] text-slate-500 mt-1">Surat Perjalanan Dinas format Kemenkeu yang diajukan ke PPK.</p>
+                    <h5 class="font-bold text-slate-800 text-xs">Surat Perintah Perjalanan Dinas (SPD Lembar Depan)</h5>
+                    <p class="text-[11px] text-slate-500 mt-1">Format 10 butir isian baku pembebanan anggaran yang diajukan ke PPK/Atasan.</p>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100">
                     <a href="{{ route('templates.print.spd.depan', $trip->id) }}" target="_blank" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
@@ -63,14 +46,14 @@
                 </div>
             </div>
 
-            <!-- 3. Visum SPD Lembar Belakang -->
+            <!-- 2. Visum SPD Lembar Belakang -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
                 <div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3">
                         <i class="fa-solid fa-stamp"></i>
                     </div>
                     <h5 class="font-bold text-slate-800 text-xs">Lembar Visum SPD Belakang</h5>
-                    <p class="text-[11px] text-slate-500 mt-1">Matriks stempel fisik keberangkatan dan kedatangan daerah tujuan.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Matriks konfirmasi stempel keberangkatan dan kedatangan daerah tujuan.</p>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100">
                     <a href="{{ route('templates.print.visum', $trip->id) }}" target="_blank" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">

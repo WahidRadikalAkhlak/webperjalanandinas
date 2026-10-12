@@ -189,23 +189,29 @@
                 @endif
             </div>
 
-            <!-- Pratinjau Dokumen Siap Cetak -->
+            <!-- Pratinjau Dokumen Usulan -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
                 <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-100 pb-2">
-                    Pratinjau Dokumen Resmi
+                    Pratinjau Usulan SPD
                 </h4>
-                <a href="{{ route('templates.print.st', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-xl transition flex items-center justify-between">
-                    <span class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-sky-600"></i> Draft Surat Tugas (ST)</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                </a>
                 <a href="{{ route('templates.print.spd.depan', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs rounded-xl transition flex items-center justify-between">
-                    <span class="flex items-center gap-2"><i class="fa-solid fa-id-card text-indigo-600"></i> Lembar SPD (10 Butir)</span>
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-id-card text-indigo-600"></i> Lembar Usulan SPD (10 Butir)</span>
                     <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
                 <a href="{{ route('templates.print.visum', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs rounded-xl transition flex items-center justify-between">
                     <span class="flex items-center gap-2"><i class="fa-solid fa-stamp text-emerald-600"></i> Lembar Visum SPD</span>
                     <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
+
+                <!-- ST hanya tampil jika SUDAH DISETUJUI / DI-ACC -->
+                @if($trip->status !== 'Menunggu' && !str_contains(strtolower($trip->status), 'revisi') && $trip->status !== 'Ditolak')
+                <div class="pt-2 border-t border-slate-100">
+                    <a href="{{ route('templates.print.st', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-xl transition flex items-center justify-between">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-sky-600"></i> Surat Tugas Terbit (TTE)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+                @endif
             </div>
 
         </div>

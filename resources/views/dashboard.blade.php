@@ -100,19 +100,29 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 text-center">
-                            @if(in_array(Auth::user()->role, ['atasan', 'admin', 'pimpinan']))
-                                <!-- Tombol Khusus Atasan untuk Periksa & Setujui -->
-                                <a href="{{ route('approvals.show', $t->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-[11px] shadow-2xs transition">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <span>Periksa</span>
-                                </a>
-                            @else
-                                <!-- Tombol Pegawai untuk Cek Dokumen -->
-                                <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px] transition">
-                                    <i class="fa-solid fa-print"></i>
-                                    <span>Cetak ST</span>
-                                </a>
-                            @endif
+                            <div class="flex items-center justify-center gap-2">
+                                @if(in_array(Auth::user()->role, ['atasan', 'admin', 'pimpinan']))
+                                    <!-- Aksi untuk Atasan -->
+                                    <a href="{{ route('approvals.show', $t->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-[11px] shadow-2xs transition">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                        <span>Periksa</span>
+                                    </a>
+                                @else
+                                    <!-- Aksi untuk Pegawai: Tombol Periksa Selalu Ada -->
+                                    <a href="{{ route('trips.show', $t->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-[11px] shadow-2xs transition">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                        <span>Periksa</span>
+                                    </a>
+
+                                    <!-- Tombol Cetak ST HANYA MUNCUL JIKA SUDAH DI-ACC (Status bukan 'Menunggu' dan bukan 'Revisi') -->
+                                    @if($t->status !== 'Menunggu' && !str_contains(strtolower($t->status), 'revisi') && $t->status !== 'Ditolak')
+                                        <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px] transition">
+                                            <i class="fa-solid fa-print"></i>
+                                            <span>Cetak ST</span>
+                                        </a>
+                                    @endif
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @empty
