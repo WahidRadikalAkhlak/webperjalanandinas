@@ -32,6 +32,11 @@ class Trip extends Model
         return $this->hasMany(TripDocument::class);
     }
 
+    public function expenses()
+    {
+        return $this->hasMany(TripExpense::class);
+    }
+
     // Accessor status dinamis berdasarkan tanggal & kondisi riil
     public function getDynamicStatusAttribute()
     {

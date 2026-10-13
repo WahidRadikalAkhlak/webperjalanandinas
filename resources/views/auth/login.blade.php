@@ -52,6 +52,12 @@
             >
                 Masuk ke Sistem
             </button>
+            <div class="text-center pt-3 border-t border-slate-100 text-xs text-slate-500">
+            Belum punya akun?
+            <a href="{{ route('register') }}" class="font-bold text-sky-600 hover:text-sky-700 underline">
+                Daftar Akun Pegawai
+            </a>
+        </div>
         </form>
     </div>
 </body>

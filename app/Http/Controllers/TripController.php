@@ -30,8 +30,9 @@ class TripController extends Controller
         ]);
 
         $user = Auth::user();
-        $nomorSurat = 'PD-' . date('Y') . '-' . rand(100, 999);
-
+        $tahun = date('Y');
+        $nomorUrut = rand(100, 999); // atau sesuaikan dengan urutan ID di database
+        $nomorSurat = "W.24-UM.01.01-{$nomorUrut} TAHUN {$tahun}";
         // Hitung durasi hari
         $tgl1 = new \DateTime($request->tanggal_berangkat);
         $tgl2 = new \DateTime($request->tanggal_kembali);

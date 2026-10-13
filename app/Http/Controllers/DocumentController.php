@@ -117,9 +117,49 @@ class DocumentController extends Controller
     }
 
     // Cetak Daftar Pengeluaran Riil (DPR)
+    public function createDpr($id)
+    {
+        $trip = Trip::with(['expenses', 'user'])->findOrFail($id);
+        return view('trips.create_dpr', compact('trip'));
+    }
+
+    // Simpan Baris Pengeluaran Riil
+    public function storeDpr(Request $request, $id)
+    {
+        $request->validate([
+            'uraian' => 'required|array',
+            'uraian.*' => 'required|string',
+            'nominal' => 'required|array',
+            'nominal.*' => 'required|numeric|min:0',
+        ]);
+
+        $trip = Trip::findOrFail($id);
+
+        // Hapus input DPR lama jika ada revisi/pengisian ulang
+        TripExpense::where('trip_id', $trip->id)->delete();
+
+        foreach ($request->uraian as $index => $itemUraian) {
+            $jumlah = (float) $request->nominal[$index];
+            if ($jumlah > 0) {
+                TripExpense::create([
+                    'trip_id' => $trip->id,
+                    'uraian' => $itemUraian,
+                    'nominal' => $jumlah,
+                    'keterangan' => $request->keterangan[$index] ?? null,
+                ]);
+            }
+        }
+
+        return redirect()->route('templates.print.dpr', $trip->id)->with('success', 'Daftar Pengeluaran Riil berhasil disimpan. Dokumen siap dicetak.');
+    }
+
+    // Cetak Dokumen DPR
     public function printDpr($id = null)
     {
-        $trip = $id ? Trip::with('user')->findOrFail($id) : Trip::with('user')->latest()->first();
+        $trip = $id
+            ? Trip::with(['user', 'expenses'])->findOrFail($id)
+            : Trip::with(['user', 'expenses'])->latest()->first();
+
         return view('templates.print_dpr', compact('trip'));
     }
 

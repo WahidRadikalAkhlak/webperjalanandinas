@@ -61,4 +61,41 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
         return redirect()->route('login');
     }
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+    public function register(Request $request)
+    {
+        $request->validate([
+            'nip' => 'required|numeric|unique:users,nip',
+            'name' => 'required|string|max:255',
+            'gelar' => 'nullable|string|max:50',
+            'email' => 'required|email|unique:users,email',
+            'jabatan' => 'required|string|max:255',
+            'golongan' => 'required|string|max:50',
+            'unit_kerja' => 'required|string|max:255',
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'nip.unique' => 'NIP sudah terdaftar di sistem.',
+            'email.unique' => 'Alamat email sudah digunakan.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+        ]);
+
+        // Simpan pegawai baru dengan role terkunci 'pegawai'
+        User::create([
+            'nip' => $request->nip,
+            'name' => $request->name,
+            'gelar' => $request->gelar,
+            'email' => $request->email,
+            'jabatan' => $request->jabatan,
+            'golongan' => $request->golongan,
+            'unit_kerja' => $request->unit_kerja,
+            'password' => Hash::make($request->password), // Atau bcrypt($request->password)
+            'role' => 'pegawai', // Atasan hanya ditambahkan manual via database
+        ]);
+
+        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan masuk menggunakan NIP dan kata sandi Anda.');
+    }
 }

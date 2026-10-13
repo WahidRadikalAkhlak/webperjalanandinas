@@ -8,24 +8,65 @@
             size: A4 portrait;
             margin: 12mm 15mm;
         }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 10pt;
             line-height: 1.3;
             color: #000;
+            background-color: #fff;
+            margin: 0;
+            padding: 0;
         }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
         .font-bold { font-weight: bold; }
-        .header-meta {
-            float: right;
+
+        /* Container Kop Atas */
+        .kop-wrapper {
+            position: relative;
+            margin-bottom: 8px;
+            min-height: 95px;
+        }
+
+        .instansi-left {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 48%;
+            font-size: 9pt;
+            line-height: 1.25;
+        }
+
+        .garuda-center {
+            text-align: center;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .garuda-center img {
+            width: 58px;
+            height: auto;
+            display: block;
+            margin: 0 auto 3px auto;
+        }
+
+        .meta-right {
+            position: absolute;
+            right: 0;
+            top: 0;
             width: 45%;
             font-size: 9pt;
-            margin-bottom: 10px;
         }
-        .header-meta table { width: 100%; border-collapse: collapse; }
-        .header-meta td { padding: 1px 2px; vertical-align: top; }
+        .meta-right table { width: 100%; border-collapse: collapse; }
+        .meta-right td { padding: 1px 2px; vertical-align: top; }
+
         .clear { clear: both; }
+
         .table-spd {
             width: 100%;
             border-collapse: collapse;
@@ -33,7 +74,7 @@
         }
         .table-spd th, .table-spd td {
             border: 1px solid #000;
-            padding: 4px 6px;
+            padding: 4.5px 6px;
             vertical-align: top;
         }
         .sub-table {
@@ -52,7 +93,7 @@
             font-size: 10pt;
         }
         @media print {
-            .no-print { display: none; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
@@ -61,42 +102,46 @@
         <button onclick="window.print()" style="padding: 6px 16px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">Cetak Dokumen SPD (Print / PDF)</button>
     </div>
 
-    <!-- Garuda & Kop Kementerian -->
-    <div class="text-center" style="margin-bottom: 10px;">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/National_emblem_of_Indonesia_Garuda_Pancasila.svg/120px-National_emblem_of_Indonesia_Garuda_Pancasila.svg.png" style="width: 50px; height: auto;" alt="Lambang Garuda">
-        <p class="font-bold" style="margin: 2px 0 0 0; font-size: 10pt; letter-spacing: 0.5px;">MENTERI KEUANGAN</p>
-        <p class="font-bold" style="margin: 0; font-size: 10pt; letter-spacing: 0.5px;">REPUBLIK INDONESIA</p>
-    </div>
+    <!-- KOP RESMI SPD LEMBAR DEPAN -->
+    <div class="kop-wrapper">
+        <!-- Kiri: Satker Kemenkumham Sulteng -->
+        <div class="instansi-left">
+            <p class="font-bold" style="margin: 0;">KEMENTERIAN HUKUM R.I.</p>
+            <p class="font-bold" style="margin: 0;">KANTOR WILAYAH SULAWESI TENGAH</p>
+            <p style="margin: 0; font-size: 8pt; color: #333;">Jalan Dewi Sartika No. 23 Palu Selatan</p>
+        </div>
 
-    <!-- Info Lembar & Nomor Kemenkumham -->
-    <div style="float: left; width: 50%; font-size: 9pt;">
-        <p class="font-bold" style="margin: 0;">KEMENTERIAN HUKUM R.I.</p>
-        <p class="font-bold" style="margin: 0;">KANTOR WILAYAH SULAWESI TENGAH</p>
-        <p style="margin: 0; font-size: 8pt; color: #333;">Jalan Dewi Sartika No. 23 Palu Selatan</p>
-    </div>
+        <!-- Kanan: Nomor & Lembar SPD -->
+        <div class="meta-right">
+            <table>
+                <tr>
+                    <td style="width: 32%;">Lembar ke</td>
+                    <td style="width: 5%;">:</td>
+                    <td>.........................................</td>
+                </tr>
+                <tr>
+                    <td>Kode No.</td>
+                    <td>:</td>
+                    <td>.........................................</td>
+                </tr>
+                <tr>
+                    <td>Nomor</td>
+                    <td>:</td>
+                    <td class="font-bold">{{ $trip->nomor_surat ?? 'W.24-UM.01.01-727 TAHUN 2026' }}</td>
+                </tr>
+            </table>
+        </div>
 
-    <div class="header-meta">
-        <table>
-            <tr>
-                <td style="width: 30%;">Lembar ke</td>
-                <td style="width: 5%;">:</td>
-                <td>.........................................</td>
-            </tr>
-            <tr>
-                <td>Kode No.</td>
-                <td>:</td>
-                <td>.........................................</td>
-            </tr>
-            <tr>
-                <td>Nomor</td>
-                <td>:</td>
-                <td class="font-bold">{{ $trip->nomor_surat ?? 'W.24-UM.01.01-727 TAHUN 2026' }}</td>
-            </tr>
-        </table>
+        <!-- Tengah: Lambang Garuda & Teks Menteri Keuangan RI -->
+        <div class="garuda-center">
+            <img src="{{ asset('images/garuda.png') }}" alt="Lambang Garuda Pancasila">
+            <p class="font-bold" style="margin: 0; font-size: 10pt; letter-spacing: 0.5px;">MENTERI KEUANGAN</p>
+            <p class="font-bold" style="margin: 0; font-size: 10pt; letter-spacing: 0.5px;">REPUBLIK INDONESIA</p>
+        </div>
     </div>
     <div class="clear"></div>
 
-    <h4 class="text-center font-bold" style="letter-spacing: 1px; margin: 10px 0 12px 0;">SURAT PERJALANAN DINAS</h4>
+    <h4 class="text-center font-bold" style="letter-spacing: 1px; margin: 12px 0 10px 0;">SURAT PERJALANAN DINAS</h4>
 
     <!-- 10 Butir Isian Baku SPD -->
     <table class="table-spd">
@@ -134,7 +179,7 @@
         <tr>
             <td class="text-center">5.</td>
             <td>Alat Angkut yang Dipergunakan</td>
-            <td>{{ $trip->moda_transportasi ?? 'Angkutan Darat' }}</td>
+            <td>{{ $trip->moda_transportasi ?? 'Kendaraan dinas / operasional' }}</td>
         </tr>
         <tr>
             <td class="text-center">6.</td>
@@ -155,7 +200,7 @@
                 c. Tanggal Harus Kembali / Tiba di Tempat Baru
             </td>
             <td>
-                a. {{ $trip->jumlah_hari ?? 3 }} (Tiga) Hari<br>
+                a. {{ $trip->jumlah_hari ?? 3 }} Hari<br>
                 b. {{ $trip->tanggal_berangkat ? \Carbon\Carbon::parse($trip->tanggal_berangkat)->translatedFormat('d F Y') : '-' }}<br>
                 c. {{ $trip->tanggal_kembali ? \Carbon\Carbon::parse($trip->tanggal_kembali)->translatedFormat('d F Y') : '-' }}
             </td>
@@ -179,11 +224,11 @@
                     <tr>
                         <td>{{ $m->user->name ?? '-' }}</td>
                         <td>-</td>
-                        <td>{{ $m->peran ?? 'Anggota Tim' }}</td>
+                        <td>{{ $m->peran ?? 'Anggota' }}</td>
                     </tr>
                     @empty
                     <tr>
-                        <td>1. -</td>
+                        <td>-</td>
                         <td>-</td>
                         <td>-</td>
                     </tr>

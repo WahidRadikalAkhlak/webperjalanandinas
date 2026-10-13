@@ -22,12 +22,11 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Tujuan Pengajuan (Atasan Penyetuju) *</label>
                 <select name="bidang_tujuan" required class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <option value="Divisi Pelayanan Hukum (Kadiv Yankum)">Divisi Pelayanan Hukum (Kadiv Yankum)</option>
-                    <option value="Divisi Pelayanan Hukum dan HAM">Divisi Pelayanan Hukum dan HAM</option>
-                    <option value="Divisi Keimigrasian">Divisi Keimigrasian</option>
-                    <option value="Divisi Pemasyarakatan">Divisi Pemasyarakatan</option>
-                    <option value="Bagian Umum (KABAG)">Bagian Umum (KABAG)</option>
-                    <option value="Pimpinan Kantor Wilayah (Kakanwil)">Pimpinan Kantor Wilayah (Kakanwil)</option>
+                    <option value="" disabled selected>-- Pilih Pejabat Penyetuju --</option>
+                    <option value="Kepala Kantor Wilayah (Kakanwil)">Kepala Kantor Wilayah (Kakanwil) - Hendrik Pagiling, S.H., M.H.</option>
+                    <option value="Kepala Divisi Pelayanan Hukum (Kadiv Yankum)">Kepala Divisi Pelayanan Hukum (Kadiv Yankum) - Herman Prasetyo, S.H., M.H.</option>
+                    <option value="Kepala Divisi P3H (Kadiv P3H)">Kepala Divisi P3H (Kadiv P3H) - Rina Wulandari, S.H., M.H.</option>
+                    <option value="Kepala Bagian Umum (KABAG)">Kepala Bagian Umum (KABAG) - Ahmad Faisal, S.Sos., M.M.</option>
                 </select>
             </div>
 

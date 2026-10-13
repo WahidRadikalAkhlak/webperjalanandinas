@@ -68,12 +68,11 @@
             text-align: center;
         }
 
-        .kop-logo span {
+        .kop-logo img {
+            width: 70px;
+            height: auto;
             display: block;
-            font-size: 6.5pt;
-            font-weight: bold;
-            letter-spacing: 0.5px;
-            margin-top: 1px;
+            margin: 0 auto;
         }
 
         .kop-text {
@@ -271,15 +270,7 @@
         <!-- Kop Surat -->
         <div class="kop-container">
             <div class="kop-logo">
-                <svg viewBox="0 0 100 100" style="width: 60px; height: 60px;" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="50" cy="50" r="48" fill="#1e293b" stroke="#eab308" stroke-width="2"/>
-                    <path d="M50 15 L32 30 L38 30 L38 70 L46 70 L46 45 L54 45 L54 70 L62 70 L62 30 L68 30 Z" fill="#eab308"/>
-                    <rect x="25" y="72" width="50" height="4" rx="2" fill="#eab308"/>
-                    <circle cx="50" cy="23" r="3" fill="#1e293b"/>
-                    <path d="M26 40 Q32 50 26 62 Q20 50 26 40 Z" fill="#eab308"/>
-                    <path d="M74 40 Q80 50 74 62 Q68 50 74 40 Z" fill="#eab308"/>
-                </svg>
-                <span>PENGAYOMAN</span>
+                <img src="{{ asset('images/pengayoman.png') }}" alt="Logo Pengayoman">
             </div>
             <div class="kop-text">
                 <h2>KEMENTERIAN HUKUM REPUBLIK INDONESIA</h2>
@@ -387,20 +378,30 @@
         <!-- Penandatanganan (TTE) -->
         <div class="ttd-section">
             <div class="ttd-qr">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode(url('/approvals/'.$trip->id)) }}" alt="QR TTE BSrE">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode(url('/trips/'.$trip->id)) }}" alt="QR TTE BSrE">
             </div>
 
             <div class="ttd-kakanwil">
                 <p style="margin: 0;">Palu, {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y') }}</p>
                 <p style="margin: 2px 0 0 0;">Kepala Kantor Wilayah,</p>
 
-                <div style="position: relative; width: 45px; height: 45px; margin: 4px auto;">
-                    <svg viewBox="0 0 24 24" style="width: 44px; height: 44px; fill: #64748b;" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                <!-- Segel Gembok TTE Resmi BSrE Kemenkumham Sesuai Dokumen Asli -->
+                <div style="position: relative; width: 56px; height: 56px; margin: 4px auto;">
+                    <svg viewBox="0 0 100 100" style="width: 54px; height: 54px;" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Lengkungan Gembok Atas -->
+                        <path d="M30 46 V30 C30 18, 70 18, 70 30 V46" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+                        <!-- Badan Gembok Abu-abu Metalik -->
+                        <rect x="18" y="44" width="64" height="50" rx="10" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+                        <!-- Lingkaran Segel Stempel Kementerian -->
+                        <circle cx="50" cy="69" r="19" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+                        <!-- Logo Pengayoman Mini & Teks di Tengah Gembok -->
+                        <g fill="#1e204d">
+                            <path d="M42 62 C42 56, 58 56, 58 62 L54 62 L54 75 L46 75 L46 62 Z" />
+                            <circle cx="50" cy="69" r="2.5" fill="#eab308"/>
+                        </g>
                     </svg>
                 </div>
 
-                <!-- Mengambil kolom name langsung tanpa penggabungan gelar -->
                 <p class="signer-name">
                     {{ $kakanwil ? $kakanwil->name : 'Hendrik Pagiling, S.H., M.H.' }}
                 </p>
@@ -490,19 +491,25 @@
         <!-- Penandatanganan Lampiran Halaman 2 -->
         <div class="ttd-section" style="margin-top: 35px;">
             <div class="ttd-qr">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode(url('/approvals/'.$trip->id)) }}" alt="QR TTE BSrE">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode(url('/trips/'.$trip->id)) }}" alt="QR TTE BSrE">
             </div>
 
             <div class="ttd-kakanwil">
                 <p style="margin: 0 0 2px 0;">Kepala Kantor Wilayah,</p>
 
-                <div style="position: relative; width: 45px; height: 45px; margin: 4px auto;">
-                    <svg viewBox="0 0 24 24" style="width: 44px; height: 44px; fill: #64748b;" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                <!-- Segel Gembok TTE Resmi BSrE Kemenkumham Sesuai Dokumen Asli -->
+                <div style="position: relative; width: 56px; height: 56px; margin: 4px auto;">
+                    <svg viewBox="0 0 100 100" style="width: 54px; height: 54px;" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M30 46 V30 C30 18, 70 18, 70 30 V46" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+                        <rect x="18" y="44" width="64" height="50" rx="10" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
+                        <circle cx="50" cy="69" r="19" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+                        <g fill="#1e204d">
+                            <path d="M42 62 C42 56, 58 56, 58 62 L54 62 L54 75 L46 75 L46 62 Z" />
+                            <circle cx="50" cy="69" r="2.5" fill="#eab308"/>
+                        </g>
                     </svg>
                 </div>
 
-                <!-- Mengambil kolom name langsung tanpa penggabungan gelar -->
                 <p class="signer-name">
                     {{ $kakanwil ? $kakanwil->name : 'Hendrik Pagiling, S.H., M.H.' }}
                 </p>
