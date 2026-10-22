@@ -10,59 +10,52 @@ class Trip extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $table = 'trips';
+    protected $guarded = [];
 
+    // Relasi
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    public function members()
-    {
-        return $this->hasMany(TripMember::class);
-    }
-
     public function budgets()
     {
-        return $this->hasMany(TripBudget::class);
+        return $this->hasMany(TripBudget::class, 'trip_id');
     }
 
     public function documents()
     {
-        return $this->hasMany(TripDocument::class);
+        return $this->hasMany(TripDocument::class, 'trip_id');
     }
 
-    public function expenses()
+    public function members()
     {
-        return $this->hasMany(TripExpense::class);
+        return $this->hasMany(TripMember::class, 'trip_id');
     }
 
-    // Accessor status dinamis berdasarkan tanggal & kondisi riil
+    // Accessor: Menghitung status dinamis berdasarkan tanggal dan status persetujuan
     public function getDynamicStatusAttribute()
     {
-        if ($this->status === 'Menunggu' || str_contains(strtolower($this->status), 'revisi') || $this->status === 'Ditolak') {
-            return $this->status;
+        if (in_array($this->status, ['Menunggu Verifikasi Bendahara', 'Menunggu', 'Draft'])) {
+            return 'Menunggu Verifikasi';
         }
 
-        if ($this->status === 'Selesai') {
-            return 'Selesai';
+        if ($this->status === 'Selesai' || $this->status === 'SPJ Rampung') {
+            return 'Selesai (SPJ Rampung)';
         }
 
-        $today = Carbon::today();
-        $berangkat = Carbon::parse($this->tanggal_berangkat);
-        $kembali = Carbon::parse($this->tanggal_kembali);
+        // Jika sudah disetujui, tentukan berdasarkan rentang tanggal
+        $today = Carbon::today()->toDateString();
+        $tglBerangkat = $this->tanggal_berangkat;
+        $tglKembali = $this->tanggal_kembali;
 
-        // Jika sudah disetujui tapi belum hari H keberangkatan
-        if ($today->lt($berangkat)) {
+        if ($today < $tglBerangkat) {
             return 'Akan Datang';
-        }
-        // Jika sedang berada dalam rentang dinas
-        elseif ($today->gte($berangkat) && $today->lte($kembali)) {
-            return 'Berlangsung';
-        }
-        // Jika tanggal perjadin telah lewat namun belum rampung SPJ
-        else {
-            return 'Menunggu Berkas SPJ';
+        } elseif ($today >= $tglBerangkat && $today <= $tglKembali) {
+            return 'Sedang Berlangsung';
+        } else {
+            return 'Perlu SPJ Pasca-Dinas';
         }
     }
 }

@@ -7,7 +7,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 12mm 20mm 10mm 20mm;
+            margin: 12mm 18mm 12mm 18mm;
         }
 
         * {
@@ -17,71 +17,119 @@
         }
 
         body {
-            font-family: "Times New Roman", Times, serif;
-            font-size: 10pt;
-            line-height: 1.3;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 9pt;
+            line-height: 1.35;
             color: #000;
             background: #fff;
             margin: 0;
             padding: 0;
         }
 
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .font-bold { font-weight: bold; }
+        .header-instansi {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
 
-        .title-dpr {
+        .header-logo {
+            width: 60px;
+            text-align: center;
+        }
+
+        .header-logo img {
+            width: 48px;
+            height: auto;
+        }
+
+        .header-text {
+            flex: 1;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .header-text h3 {
+            font-size: 9.5pt;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .header-text h2 {
+            font-size: 10.5pt;
+            font-weight: bold;
+            margin: 1px 0;
+        }
+
+        .header-text p {
+            font-size: 7.5pt;
+            margin: 0;
+        }
+
+        .doc-title {
             text-align: center;
             font-weight: bold;
-            font-size: 12pt;
-            letter-spacing: 0.5px;
-            margin-bottom: 16px;
+            font-size: 11pt;
             text-decoration: underline;
+            margin: 12px 0 10px 0;
+            letter-spacing: 0.5px;
         }
 
-        .table-identitas {
+        .table-meta {
             width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 8px;
-            font-size: 10pt;
+            margin-bottom: 10px;
+            font-size: 9pt;
         }
 
-        .table-identitas td {
+        .table-meta td {
             padding: 1.5px 0;
             vertical-align: top;
         }
 
-        .table-anggaran {
+        .table-dpr {
             width: 100%;
             border-collapse: collapse;
+            font-size: 8.5pt;
             margin: 10px 0;
-            font-size: 9.5pt;
         }
 
-        .table-anggaran th, .table-anggaran td {
+        .table-dpr th, .table-dpr td {
             border: 1px solid #000;
-            padding: 4px 6px;
-            vertical-align: middle;
+            padding: 5px 8px;
+            vertical-align: top;
         }
 
-        .table-anggaran th {
+        .table-dpr th {
             text-align: center;
             font-weight: bold;
-            background-color: #fff;
+            background-color: #fafafa;
         }
 
-        .ttd-container {
+        .ttd-table {
             width: 100%;
-            margin-top: 20px;
-            display: flex;
-            justify-content: space-between;
-            page-break-inside: avoid;
+            border-collapse: collapse;
+            margin-top: 25px;
+            font-size: 8.5pt;
         }
 
-        .ttd-box {
-            width: 45%;
+        .ttd-table td {
+            vertical-align: top;
+            width: 50%;
             text-align: center;
-            font-size: 10pt;
+        }
+
+        .ttd-space {
+            height: 55px;
+        }
+
+        /* Panel Interaktif Pilihan Anggaran (Tidak ikut tercetak) */
+        .interactive-bar {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
         }
 
         @media print {
@@ -92,126 +140,145 @@
 </head>
 <body>
 
-    <!-- Tombol Navigasi & Cetak -->
-    <div class="no-print" style="background: #f1f5f9; padding: 10px; margin-bottom: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-weight: bold; font-size: 13px;">Daftar Pengeluaran Riil (DPR SBM PMK 119/2023)</span>
-        <div style="display: flex; gap: 8px;">
-            <a href="{{ route('trips.dpr.create', $trip->id) }}" style="padding: 6px 14px; background: #f59e0b; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 11px;">
-                Input / Edit Daftar Riil
-            </a>
-            <button onclick="window.print()" style="padding: 6px 18px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px;">
-                Cetak Dokumen DPR
-            </button>
+    <!-- PANEL FILTER ANGGARAN & TOMBOL PRINT (NO-PRINT) -->
+    <div class="no-print interactive-bar">
+        <form method="GET" action="{{ route('templates.print.dpr', $trip->id) }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div>
+                    <strong style="font-size: 12px; color: #0f172a;">Filter Pos Anggaran yang Dikeluarkan DPR:</strong>
+                    <span style="font-size: 11px; color: #64748b; display: block;">Centang pos biaya yang tidak memiliki kuitansi penyedia untuk dicantumkan ke dokumen.</span>
+                </div>
+                <button type="button" onclick="window.print()" style="padding: 7px 18px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px;">
+                    Cetak DPR (Print / PDF)
+                </button>
+            </div>
+
+            <!-- Checkbox Pos Anggaran -->
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; background: #fff; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                @foreach($posBudgets as $pos)
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer;">
+                    <input type="checkbox" name="pos[]" value="{{ $pos->id }}" {{ $pos->is_checked ? 'checked' : '' }} onchange="this.form.submit()">
+                    <span><strong>{{ $pos->kategori }}</strong> (Rp {{ number_format($pos->nominal, 0, ',', '.') }})</span>
+                </label>
+                @endforeach
+            </div>
+        </form>
+    </div>
+
+    <!-- Kop Kementerian Hukum R.I. -->
+    <div class="header-instansi">
+        <div class="header-logo">
+            <img src="{{ asset('images/pengayoman.png') }}" alt="Logo Pengayoman">
+        </div>
+        <div class="header-text">
+            <h3>KEMENTERIAN HUKUM REPUBLIK INDONESIA</h3>
+            <h2>KANTOR WILAYAH SULAWESI TENGAH</h2>
+            <p>Jalan Dewi Sartika Nomor 23 Palu 94114 &bull; Telepon: (0451) 481205<br>
+               Laman: http://sulteng.kemenkum.go.id &bull; Pos-el: kanwilsulteng@kemenkum.go.id</p>
         </div>
     </div>
 
-    <!-- Judul Dokumen -->
-    <div class="title-dpr">
+    <div class="doc-title">
         DAFTAR PENGELUARAN RIIL
     </div>
 
-    <!-- Identitas Pegawai Pelaksana -->
-    <p style="margin: 0 0 4px 0;">Yang bertanda tangan di bawah ini :</p>
-    <table class="table-identitas">
+    <p style="margin: 0 0 6px 0;">Yang bertanda tangan di bawah ini :</p>
+
+    <!-- Data Pelaksana / Yang Menyatakan -->
+    <table class="table-meta">
         <tr>
             <td style="width: 15%;">Nama</td>
-            <td style="width: 3%;">:</td>
-            <td class="font-bold">{{ $trip->user->name ?? 'Pegawai' }}{{ $trip->user->gelar ? ', ' . $trip->user->gelar : '' }}</td>
+            <td style="width: 2%;">:</td>
+            <td><strong>{{ $pelaksana->name ?? 'Pelaksana Perjalanan Dinas' }}{{ !empty($pelaksana->gelar) ? ', '.$pelaksana->gelar : '' }}</strong></td>
         </tr>
         <tr>
             <td>NIP</td>
             <td>:</td>
-            <td>{{ $trip->user->nip ?? '-' }}</td>
+            <td>{{ $pelaksana->nip ?? '-' }}</td>
         </tr>
         <tr>
             <td>Jabatan</td>
             <td>:</td>
-            <td>{{ $trip->user->jabatan ?? '-' }}</td>
+            <td>{{ $pelaksana->jabatan ?? 'Pegawai Negeri Sipil' }}</td>
         </tr>
     </table>
 
-    <!-- Keterangan Dasar SPD -->
     <p style="margin: 6px 0; text-align: justify;">
-        Berdasarkan Surat Perjalanan Dinas (SPD) Nomor : <strong>{{ $trip->nomor_surat ?? 'W.24-UM.01.01-697 TAHUN 2026' }}</strong> tanggal {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->translatedFormat('d F Y') }}
+        Berdasarkan Surat Perjalanan Dinas (SPD) Nomor : <strong>{{ $trip->nomor_surat }}</strong> tanggal {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y') }}, dengan ini menyatakan dengan sesungguhnya bahwa :
     </p>
 
-    <p style="margin: 6px 0 2px 0;">Dengan ini menyatakan bahwa :</p>
-    <p style="margin: 0 0 6px 0; text-align: justify;">
-        1. Biaya transport pegawai dan / biaya penginapan di bawah ini yang tidak dapat diperoleh bukti-bukti pengeluarannya, meliputi :
+    <p style="margin: 6px 0 0 0; text-align: justify;">
+        1. Biaya transport pegawai dan/atau biaya penginapan di bawah ini yang tidak dapat diperoleh bukti-bukti pengeluarannya, meliputi :
     </p>
 
-    <!-- Tabel Data Pengeluaran Riil Hasil Inputan Mandiri -->
-    <table class="table-anggaran">
+    <!-- Tabel Pos Pengeluaran yang Dicentang -->
+    <table class="table-dpr">
         <thead>
             <tr>
                 <th style="width: 6%;">No</th>
-                <th style="width: 66%;">Uraian</th>
-                <th style="width: 28%;">Jumlah</th>
+                <th style="width: 64%;">Uraian</th>
+                <th style="width: 30%;">Jumlah</th>
             </tr>
         </thead>
         <tbody>
-            @php $totalRiil = 0; @endphp
-            @forelse($trip->expenses as $index => $exp)
-                @php
-                    $nominal = (float) ($exp->nominal ?? $exp->jumlah ?? $exp->biaya ?? 0);
-                    $totalRiil += $nominal;
-                @endphp
+            @php $no = 1; @endphp
+            @forelse($posBudgets as $p)
+                @if($p->is_checked)
                 <tr>
-                    <td class="text-center">{{ $index + 1 }}</td>
-                    <td>{{ $exp->uraian }}</td>
-                    <td class="text-right">
-                        Rp {{ number_format($nominal, 0, ',', '.') }}
+                    <td style="text-align: center;">{{ $no++ }}</td>
+                    <td>
+                        <strong>{{ $p->kategori }}</strong><br>
+                        <span style="font-size: 8pt; color: #333;">{{ $p->keterangan }}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        Rp {{ number_format($p->nominal, 0, ',', '.') }}
                     </td>
                 </tr>
+                @endif
             @empty
-                <tr>
-                    <td colspan="3" class="text-center" style="font-style: italic; color: #666; padding: 12px;">
-                        Belum ada rincian pengeluaran riil tanpa bukti kuitansi. <br>
-                        <a href="{{ route('trips.dpr.create', $trip->id) }}" class="no-print" style="color: #0284c7; font-weight: bold; text-decoration: underline;">
-                            Klik di sini untuk mengisi Formulir DPR
-                        </a>
-                    </td>
-                </tr>
-            @endforelse
-            @if($trip->expenses && $trip->expenses->count() > 0)
-            <tr style="background-color: #fafafa;">
-                <td colspan="2" class="text-center font-bold">Jumlah</td>
-                <td class="text-right font-bold">
-                    Rp {{ number_format($totalRiil, 0, ',', '.') }}
+            <tr>
+                <td colspan="3" style="text-align: center; color: #64748b; padding: 10px;">
+                    Tidak ada pos anggaran yang dipilih.
                 </td>
             </tr>
-            @endif
+            @endforelse
+            <tr>
+                <td colspan="2" style="text-align: center; font-weight: bold;">Jumlah</td>
+                <td style="text-align: right; font-weight: bold;">
+                    Rp {{ number_format($totalDpr, 0, ',', '.') }}
+                </td>
+            </tr>
         </tbody>
     </table>
 
-    <p style="margin: 6px 0; text-align: justify;">
-        2. Jumlah uang tersebut pada angka 1 diatas benar-benar dikeluarkan untuk pelaksanaan perjalanan dinas dimaksud dan apabila dikemudian hari terdapat kelebihan atas pembayaran, kami bersedia untuk menyetorkan kelebihan tersebut ke kas Negara.
+    <p style="margin: 8px 0; text-align: justify;">
+        2. Jumlah uang tersebut pada angka 1 diatas benar-benar dikeluarkan untuk pelaksanaan perjalanan dinas dimaksud dan apabila dikemudian hari terdapat kelebihan atas pembayaran kami bersedia untuk menyetorkan kelebihan tersebut ke Kas Negara.
     </p>
 
-    <p style="margin: 4px 0 12px 0; text-align: justify;">
+    <p style="margin: 8px 0; text-align: justify;">
         Demikian pernyataan ini kami buat dengan sebenarnya, untuk dipergunakan sebagaimana mestinya.
     </p>
 
-    <!-- Tanda Tangan PPK & Pegawai -->
-    <div class="ttd-container">
-        <!-- Sisi Kiri: PPK -->
-        <div class="ttd-box">
-            <p style="margin: 0;">Mengetahui / Menyetujui :</p>
-            <p style="margin: 0;">Pejabat Pembuat Komitmen</p>
-            <div style="height: 50px;"></div>
-            <p class="font-bold" style="text-decoration: underline; margin: 0;">Abraham Hariyanto, S.H., M.H</p>
-            <p style="margin: 0;">NIP. 198104052005011001</p>
-        </div>
-
-        <!-- Sisi Kanan: Pegawai Pelaksana -->
-        <div class="ttd-box">
-            <p style="margin: 0;">Palu, {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->translatedFormat('d F Y') }}</p>
-            <p style="margin: 0;">Pejabat Negara / Pegawai Negeri</p>
-            <div style="height: 50px;"></div>
-            <p class="font-bold" style="text-decoration: underline; margin: 0;">{{ $trip->user->name ?? 'Pegawai' }}{{ $trip->user->gelar ? ', ' . $trip->user->gelar : '' }}</p>
-            <p style="margin: 0;">NIP. {{ $trip->user->nip ?? '-' }}</p>
-        </div>
-    </div>
+    <!-- Matriks Tanda Tangan: Kiri PPK, Kanan Pelaksana yang Menyatakan -->
+    <table class="ttd-table">
+        <tr>
+            <td>
+                Mengetahui / Menyetujui :<br>
+                Pejabat Pembuat Komitmen,
+                <div class="ttd-space"></div>
+                <strong><u>{{ $ppk->name ?? 'Abraham Haryanto' }}{{ isset($ppk->gelar) ? ', '.$ppk->gelar : ', S.H., M.H.' }}</u></strong><br>
+                NIP. {{ $ppk->nip ?? '198104052005011001' }}
+            </td>
+            <td>
+                Palu, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('MMMM Y') }}<br>
+                Pejabat Negara / Pegawai Negeri,<br>
+                <span style="font-size: 8pt; color: #555;">(Pelaksana yang Menyatakan)</span>
+                <div class="ttd-space" style="height: 43px;"></div>
+                <strong><u>{{ $pelaksana->name ?? 'Pelaksana Tugas' }}{{ !empty($pelaksana->gelar) ? ', '.$pelaksana->gelar : '' }}</u></strong><br>
+                NIP. {{ $pelaksana->nip ?? '-' }}
+            </td>
+        </tr>
+    </table>
 
 </body>
 </html>

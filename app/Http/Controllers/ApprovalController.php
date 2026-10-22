@@ -4,80 +4,181 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Trip;
+use App\Models\TripBudget;
+use App\Models\Employee;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 
 class ApprovalController extends Controller
 {
-    // Daftar Pengajuan Menunggu
+    // 1. Menampilkan Daftar Ajuan Masuk ke Bendahara
     public function index()
     {
         $user = Auth::user();
-        if (!in_array($user->role, ['atasan', 'admin', 'pimpinan'])) {
-            return redirect()->route('dashboard')->with('error', 'Akses khusus pejabat penyetuju / atasan.');
+        if (!in_array($user->role, ['bendahara', 'admin'])) {
+            return redirect()->route('dashboard')->with('error', 'Akses khusus Bendahara Pengeluaran.');
         }
 
-        $trips = Trip::with(['user', 'budgets', 'members.user'])
-            ->where('status', 'Menunggu')
-            ->orderBy('id', 'desc')
-            ->get();
+        $allTrips = Trip::with(['user', 'budgets', 'documents'])->orderBy('id', 'desc')->get();
 
-        return view('approvals.index', compact('trips'));
+        // Ajuan Belum Disetujui (Menunggu Penetapan RAB)
+        $belumDisetujui = $allTrips->whereIn('status', [
+            'Menunggu Verifikasi Bendahara',
+            'Menunggu',
+            'Draft'
+        ]);
+
+        // Ajuan Sudah Disetujui (Tetap tampil: Akan Datang, Berlangsung, atau Perlu SPJ)
+        $sudahDisetujui = $allTrips->whereNotIn('status', [
+            'Menunggu Verifikasi Bendahara',
+            'Menunggu',
+            'Draft'
+        ]);
+
+        return view('approvals.index', compact('belumDisetujui', 'sudahDisetujui'));
     }
 
-    // Halaman Detail Pengajuan Lengkap (Tinjau Berkas & RAB)
+    public function storeSpjPostTrip(Request $request, $id)
+    {
+        if (Auth::user()->role !== 'bendahara') {
+            abort(403);
+        }
+
+        $request->validate([
+            'file_rincian.*'     => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file_sptjm.*'       => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file_laporan.*'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'file_dokumentasi.*' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+        ]);
+
+        $trip = Trip::findOrFail($id);
+
+        $uploadCategories = [
+            'file_rincian'     => '[Rincian Biaya Riil]',
+            'file_sptjm'       => '[SPTJM]',
+            'file_laporan'     => '[Laporan Hasil Kegiatan]',
+            'file_dokumentasi' => '[Dokumentasi Kegiatan]',
+        ];
+
+        foreach ($uploadCategories as $inputName => $prefixTitle) {
+            if ($request->hasFile($inputName)) {
+                $files = is_array($request->file($inputName)) ? $request->file($inputName) : [$request->file($inputName)];
+                foreach ($files as $file) {
+                    $path = $file->store('spj_documents', 'public');
+                    \App\Models\TripDocument::create([
+                        'trip_id'        => $trip->id,
+                        'jenis_dokumen'  => 'Surat Tugas',
+                        'nomor_dokumen'  => "{$prefixTitle} " . $file->getClientOriginalName(),
+                        'file_path'      => $path,
+                        'tanggal_terbit' => now()->toDateString(),
+                    ]);
+                }
+            }
+        }
+
+        // Tandai status selesai penuh jika diminta
+        if ($request->has('mark_as_completed')) {
+            $trip->update(['status' => 'Selesai']);
+        }
+
+        return redirect()->route('approvals.show', $trip->id)
+            ->with('success', 'Dokumen SPJ pasca-perjalanan dinas berhasil disimpan.');
+    }
+
+    // 2. Detail Pengajuan: Form Input RAB & Pemilihan Personil Terbitan Dokumen
     public function show($id)
     {
         $user = Auth::user();
-        if (!in_array($user->role, ['atasan', 'admin', 'pimpinan'])) {
-            return redirect()->route('dashboard')->with('error', 'Akses khusus pejabat penyetuju / atasan.');
+        if (!in_array($user->role, ['bendahara', 'ppk', 'admin'])) {
+            return redirect()->route('dashboard')->with('error', 'Anda tidak memiliki hak akses.');
         }
 
-        $trip = Trip::with(['user', 'budgets', 'members.user', 'documents'])->findOrFail($id);
+        $trip = Trip::with(['user', 'budgets', 'documents'])->findOrFail($id);
 
-        // Ambil lampiran berkas yang diunggah
-        $files = [];
-        if ($trip->file_lampiran) {
-            $decoded = json_decode($trip->file_lampiran, true);
-            $files = is_array($decoded) ? $decoded : [$trip->file_lampiran];
+        // Ambil data personil dari tabel employees
+        $allEmployees = Employee::orderBy('name', 'asc')->get();
+
+        // Dekode personil yang sudah terdaftar pada trip jika ada
+        $selectedMemberIds = $trip->member_ids ? json_decode($trip->member_ids, true) : [];
+        if (empty($selectedMemberIds) && $trip->members) {
+            $selectedMemberIds = $trip->members->pluck('user_id')->toArray();
         }
 
-        return view('approvals.show', compact('trip', 'files'));
+        return view('approvals.show', compact('trip', 'allEmployees', 'selectedMemberIds'));
     }
 
-    // Eksekusi Persetujuan & TTE Elektronik
-    public function approve(Request $request, $id)
+    // 3. Simpan RAB, Simpan Personil yang Ditugaskan & Terbitkan ST / SPD
+    public function storeRabAndApprove(Request $request, $id)
     {
-        $user = Auth::user();
+        if (Auth::user()->role !== 'bendahara') {
+            abort(403, 'Hanya Bendahara Pengeluaran yang berwenang menetapkan anggaran.');
+        }
+
         $trip = Trip::findOrFail($id);
+        $hari = (int) ($trip->jumlah_hari ?: 1);
 
-        $signerName = $user->name . ($user->gelar ? ', ' . $user->gelar : '');
-        $verifyToken = 'TTE-' . date('Ymd') . '-' . strtoupper(substr(md5(uniqid()), 0, 8));
+        // Hitung nominal: jika diinput per hari, kalikan dengan durasi hari
+        $hotelPerHari  = (float) ($request->hotel_per_hari ?? 0);
+        $totalHotel    = $hotelPerHari > 0 ? ($hotelPerHari * $hari) : (float) ($request->budget_hotel ?? 0);
 
-        // Tentukan status awal di database (tetap pakai 'Berlangsung' yang aman bagi enum database)
-        $trip->update([
-            'status' => 'Berlangsung',
-            'catatan_revisi' => null,
-            'tte_signer_name' => $signerName,
-            'tte_signer_nip' => $user->nip ?? '-',
-            'tte_signed_at' => now(),
-            'tte_verify_token' => $verifyToken,
-        ]);
+        $harianPerHari = (float) ($request->uang_harian_per_hari ?? 0);
+        $totalHarian   = $harianPerHari > 0 ? ($harianPerHari * $hari) : (float) ($request->budget_uang_harian ?? 0);
 
-        return redirect()->route('approvals.index')->with('success', "Penugasan {$trip->nomor_surat} telah disetujui & ditandatangani secara elektronik (TTE).");
-    }
+        $totalTransport = (float) ($request->budget_transport ?? 0);
+        $totalLainnya   = (float) ($request->budget_lainnya ?? 0);
 
-    // Catatan Revisi Pengajuan
-    public function revisi(Request $request, $id)
-    {
-        $request->validate(['catatan_revisi' => 'required']);
-        $trip = Trip::findOrFail($id);
+        $trip->status = 'Disetujui Bendahara';
+        $trip->save();
 
-        $trip->update([
-            'status' => 'Perlu Revisi',
-            'catatan_revisi' => $request->catatan_revisi,
-        ]);
+        // Format keterangan dengan mencantumkan perkalian hari
+        $descHotel = $request->desc_hotel ?: 'Biaya Penginapan / Hotel';
+        if ($hotelPerHari > 0) {
+            $descHotel .= " (Rp " . number_format($hotelPerHari, 0, ',', '.') . " x {$hari} Hari)";
+        }
 
-        return redirect()->route('approvals.index')->with('success', "Catatan koreksi untuk {$trip->nomor_surat} berhasil dikirim ke pengaju.");
+        $descHarian = $request->desc_uang_harian ?: 'Uang Harian / Uang Saku & Konsumsi';
+        if ($harianPerHari > 0) {
+            $descHarian .= " (Rp " . number_format($harianPerHari, 0, ',', '.') . " x {$hari} Hari)";
+        }
+
+        // Hapus pos lama dan simpan pos baru
+        TripBudget::where('trip_id', $trip->id)->delete();
+
+        $budgets = [
+            [
+                'kategori'   => 'Transportasi',
+                'keterangan' => $request->desc_transport ?: 'BBM, Tol, dan Tiket Transport',
+                'nominal'    => $totalTransport,
+            ],
+            [
+                'kategori'   => 'Penginapan',
+                'keterangan' => $descHotel,
+                'nominal'    => $totalHotel,
+            ],
+            [
+                'kategori'   => 'Uang Harian',
+                'keterangan' => $descHarian,
+                'nominal'    => $totalHarian,
+            ],
+            [
+                'kategori'   => 'Lainnya',
+                'keterangan' => $request->desc_lainnya ?: 'Biaya Representasi / Tak Terduga',
+                'nominal'    => $totalLainnya,
+            ],
+        ];
+
+        foreach ($budgets as $b) {
+            if ($b['nominal'] > 0) {
+                TripBudget::create([
+                    'trip_id'         => $trip->id,
+                    'kategori'        => $b['kategori'],
+                    'keterangan'      => $b['keterangan'],
+                    'estimasi_biaya'  => $b['nominal'],
+                    'realisasi_biaya' => 0,
+                ]);
+            }
+        }
+
+        return redirect()->route('approvals.show', $trip->id)
+            ->with('success', "RAB berhasil ditetapkan dan dihitung otomatis berdasarkan durasi {$hari} hari. Dokumen siap dicetak.");
     }
 }

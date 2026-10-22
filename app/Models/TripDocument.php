@@ -11,9 +11,10 @@ class TripDocument extends Model
 
     protected $table = 'trip_documents';
 
-    // Matikan update otomatis timestamp karena tidak ada kolom updated_at di tabel
+    // Matikan timestamps otomatis jika tabel tidak memiliki created_at dan updated_at
     public $timestamps = false;
 
+    // Daftarkan kolom yang diizinkan untuk mass-assignment
     protected $fillable = [
         'trip_id',
         'jenis_dokumen',
@@ -24,6 +25,6 @@ class TripDocument extends Model
 
     public function trip()
     {
-        return $this->belongsTo(Trip::class);
+        return $this->belongsTo(Trip::class, 'trip_id');
     }
 }

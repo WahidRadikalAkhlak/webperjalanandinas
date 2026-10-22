@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lembar Belakang Visum SPD - {{ $trip->nomor_surat }}</title>
+    <title>SPD Lembar Belakang (Visum) - {{ $employee->name ?? 'Pegawai' }}</title>
     <style>
         @page {
             size: A4 portrait;
-            margin: 10mm 15mm 8mm 15mm;
+            margin: 12mm 15mm 10mm 15mm;
         }
 
         * {
@@ -17,7 +17,7 @@
         }
 
         body {
-            font-family: "Times New Roman", Times, serif;
+            font-family: Arial, Helvetica, sans-serif;
             font-size: 8.5pt;
             line-height: 1.25;
             color: #000;
@@ -26,76 +26,67 @@
             padding: 0;
         }
 
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .font-bold { font-weight: bold; }
-
-        /* Garuda Kop Atas */
         .header-garuda {
             text-align: center;
             margin-bottom: 8px;
         }
 
         .header-garuda img {
-            width: 48px;
+            width: 50px;
             height: auto;
             display: block;
-            margin: 0 auto 2px auto;
+            margin: 0 auto 3px auto;
         }
 
-        .header-garuda p {
-            margin: 0;
+        .header-garuda .kemenkeu-text {
             font-size: 8.5pt;
             font-weight: bold;
+            line-height: 1.2;
             letter-spacing: 0.5px;
         }
 
-        /* Matriks Tabel Visum */
-        .table-visum {
+        /* Tabel Matriks Visum Penuh */
+        .visum-table {
             width: 100%;
             border-collapse: collapse;
-            border: 1.5px solid #000;
+            font-size: 8pt;
         }
 
-        .table-visum td {
+        .visum-table td {
             border: 1px solid #000;
+            padding: 5px 6px;
             vertical-align: top;
-            padding: 4px 6px;
-            height: 80px; /* Menjaga proporsi penuh 1 lembar A4 */
+            width: 50%;
         }
 
-        .table-field {
+        .inner-field-table {
             width: 100%;
             border-collapse: collapse;
+            font-size: 8pt;
         }
 
-        .table-field td {
-            border: none;
+        .inner-field-table td {
+            border: none !important;
             padding: 1px 0;
-            height: auto;
             vertical-align: top;
         }
 
-        .ttd-box-visum {
+        .ttd-center {
             text-align: center;
-            margin-top: 15px;
-            font-size: 8.5pt;
+            margin-top: 6px;
         }
 
-        /* Kotak Catatan & Perhatian Bawah */
-        .catatan-box {
-            width: 100%;
-            border-collapse: collapse;
+        .ttd-space {
+            height: 48px;
+        }
+
+        .box-perhatian {
             border: 1px solid #000;
             border-top: none;
-            font-size: 7.5pt;
+            padding: 4px 6px;
+            font-size: 7.2pt;
             line-height: 1.2;
-        }
-
-        .catatan-box td {
-            border: 1px solid #000;
-            padding: 3px 6px;
-            vertical-align: top;
+            text-align: justify;
         }
 
         @media print {
@@ -106,33 +97,32 @@
 </head>
 <body>
 
-    <!-- Tombol Cetak -->
-    <div class="no-print" style="background: #f1f5f9; padding: 10px; margin-bottom: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
-        <div>
-            <span style="font-weight: bold; font-size: 13px;">Lembar Visum SPD Belakang (Format Fisik Baku)</span>
-            <p style="font-size: 11px; color: #64748b; margin: 1px 0 0 0;">Matriks stempel verifikasi kedatangan dan keberangkatan instansi tujuan</p>
-        </div>
-        <button onclick="window.print()" style="padding: 7px 18px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px;">
-            Cetak Lembar Visum
+    <!-- Tombol Cetak Dokumen -->
+    <div class="no-print" style="background: #f1f5f9; padding: 10px 14px; margin-bottom: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #cbd5e1;">
+        <span style="font-size: 11px;">
+            <strong>Cetak Lembar Belakang SPD (Visum):</strong> {{ $employee->name ?? '-' }} (NIP. {{ $employee->nip ?? '-' }})
+        </span>
+        <button onclick="window.print()" style="padding: 6px 16px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px;">
+            Cetak / Simpan PDF
         </button>
     </div>
 
-    <!-- Garuda & Kop Kementerian Keuangan RI -->
+    <!-- Kop Garuda Kementerian Keuangan -->
     <div class="header-garuda">
-        <img src="{{ asset('images/garuda.png') }}" alt="Lambang Garuda">
-        <p>MENTERI KEUANGAN</p>
-        <p>REPUBLIK INDONESIA</p>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Coat_of_arms_of_Indonesia.svg/240px-Coat_of_arms_of_Indonesia.svg.png" alt="Garuda Pancasila">
+        <div class="kemenkeu-text">
+            MENTERI KEUANGAN<br>
+            REPUBLIK INDONESIA
+        </div>
     </div>
 
-    <!-- Matriks Kotak Visum Lembar Belakang -->
-    <table class="table-visum">
-        <!-- BARIS 1: Keberangkatan Awal dari Tempat Kedudukan -->
+    <!-- Tabel Matriks Visum 1 Lembar Penuh Sesuai Format Fisik -->
+    <table class="visum-table">
+        <!-- BARIS 1: Berangkat Perdana dari Tempat Kedudukan -->
         <tr>
-            <td style="width: 50%;">
-                <!-- Sisi Kiri Baris 1 Sengaja Kosong sesuai format baku -->
-            </td>
-            <td style="width: 50%;">
-                <table class="table-field">
+            <td style="background-color: #fafafa;"></td>
+            <td>
+                <table class="inner-field-table">
                     <tr>
                         <td style="width: 48%;">Berangkat dari<br>(Tempat kedudukan)</td>
                         <td style="width: 4%;">:</td>
@@ -141,245 +131,217 @@
                     <tr>
                         <td>Ke</td>
                         <td>:</td>
-                        <td>.......................................................</td>
+                        <td>{{ $trip->tujuan_kota ?? 'Kabupaten Tujuan' }}</td>
                     </tr>
                     <tr>
                         <td>Pada tanggal</td>
                         <td>:</td>
-                        <td>.......................................................</td>
+                        <td>{{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y') }}</td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum">
-                    <span>Kepala Kantor Wilayah,</span>
-                    <div style="height: 35px;"></div>
-                    <span class="font-bold">Hendrik Pagiling, S.H., M.H.</span><br>
-                    <span>NIP. 197501011999031001</span>
+
+                <div class="ttd-center">
+                    Kepala Kantor Wilayah
+                    <div class="ttd-space"></div>
+                    <strong><u>{{ $kakanwil->name ?? 'Hendrik Pagiling, S.H., M.H.' }}</u></strong><br>
+                    NIP. {{ $kakanwil->nip ?? '197501011999031001' }}
                 </div>
             </td>
         </tr>
 
-        <!-- BARIS 2: Kotak Transit / Tujuan 1 -->
+        <!-- BARIS 2: Tiba di Tempat Tujuan & Berangkat Kembali -->
         <tr>
             <td>
-                <table class="table-field">
+                <table class="inner-field-table">
                     <tr>
                         <td style="width: 32%;">Tiba di</td>
                         <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
+                        <td>{{ $trip->tujuan_kota ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <td>Pada tanggal</td>
+                        <td>Pada Tanggal</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td>{{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y') }}</td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum" style="margin-top: 30px; font-style: italic; color: #555;">
-                    ( .................................................... )
+                <div class="ttd-center" style="margin-top: 4px;">
+                    Kepala :
+                    <div class="ttd-space"></div>
+                    (......................................................)<br>
+                    NIP.
                 </div>
             </td>
             <td>
-                <table class="table-field">
+                <table class="inner-field-table">
                     <tr>
-                        <td style="width: 32%;">Berangkat dari</td>
+                        <td style="width: 35%;">Berangkat dari</td>
                         <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
+                        <td>{{ $trip->tujuan_kota ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td>Ke</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td>{{ $trip->asal_kota ?? 'Palu' }}</td>
                     </tr>
                     <tr>
                         <td>Pada tanggal</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td>{{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y') }}</td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum" style="margin-top: 18px; font-style: italic; color: #555;">
-                    ( .................................................... )
+                <div class="ttd-center" style="margin-top: 4px;">
+                    Kepala :
+                    <div class="ttd-space"></div>
+                    (......................................................)<br>
+                    NIP.
                 </div>
             </td>
         </tr>
 
-        <!-- BARIS 3: Kotak Transit / Tujuan 2 -->
+        <!-- BARIS 3: Cadangan Transit / Tujuan Lanjutan -->
         <tr>
             <td>
-                <table class="table-field">
+                <table class="inner-field-table">
                     <tr>
                         <td style="width: 32%;">Tiba di</td>
                         <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                     <tr>
-                        <td>Pada tanggal</td>
+                        <td>Pada Tanggal</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum" style="margin-top: 30px; font-style: italic; color: #555;">
-                    ( .................................................... )
+                <div class="ttd-center" style="margin-top: 15px;">
+                    <div class="ttd-space" style="height: 38px;"></div>
+                    (......................................................)<br>
+                    NIP.
                 </div>
             </td>
             <td>
-                <table class="table-field">
+                <table class="inner-field-table">
                     <tr>
-                        <td style="width: 32%;">Berangkat dari</td>
+                        <td style="width: 35%;">Berangkat dari</td>
                         <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td>Ke</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td>Pada tanggal</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum" style="margin-top: 18px; font-style: italic; color: #555;">
-                    ( .................................................... )
+                <div class="ttd-center" style="margin-top: 5px;">
+                    <div class="ttd-space" style="height: 38px;"></div>
+                    (......................................................)<br>
+                    NIP.
                 </div>
             </td>
         </tr>
 
-        <!-- BARIS 4: Kotak Transit / Tujuan 3 -->
+        <!-- BARIS 4: Cadangan Transit Tambahan -->
         <tr>
             <td>
-                <table class="table-field">
+                <table class="inner-field-table">
                     <tr>
                         <td style="width: 32%;">Tiba di</td>
                         <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                     <tr>
-                        <td>Pada tanggal</td>
+                        <td>Pada Tanggal</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum" style="margin-top: 30px; font-style: italic; color: #555;">
-                    ( .................................................... )
+                <div class="ttd-center" style="margin-top: 15px;">
+                    <div class="ttd-space" style="height: 38px;"></div>
+                    (......................................................)<br>
+                    NIP.
                 </div>
             </td>
             <td>
-                <table class="table-field">
+                <table class="inner-field-table">
                     <tr>
-                        <td style="width: 32%;">Berangkat dari</td>
+                        <td style="width: 35%;">Berangkat dari</td>
                         <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td>Ke</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                     <tr>
                         <td>Pada tanggal</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td></td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum" style="margin-top: 18px; font-style: italic; color: #555;">
-                    ( .................................................... )
+                <div class="ttd-center" style="margin-top: 5px;">
+                    <div class="ttd-space" style="height: 38px;"></div>
+                    (......................................................)<br>
+                    NIP.
                 </div>
             </td>
         </tr>
 
-        <!-- BARIS 5: Kotak Transit / Tujuan 4 -->
+        <!-- BARIS 5: Tiba Kembali di Tempat Kedudukan & Verifikasi PPK -->
         <tr>
             <td>
-                <table class="table-field">
+                <table class="inner-field-table">
                     <tr>
-                        <td style="width: 32%;">Tiba di</td>
-                        <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
-                    </tr>
-                    <tr>
-                        <td>Pada tanggal</td>
-                        <td>:</td>
-                        <td>.........................................</td>
-                    </tr>
-                </table>
-                <div class="ttd-box-visum" style="margin-top: 30px; font-style: italic; color: #555;">
-                    ( .................................................... )
-                </div>
-            </td>
-            <td>
-                <table class="table-field">
-                    <tr>
-                        <td style="width: 32%;">Berangkat dari</td>
-                        <td style="width: 4%;">:</td>
-                        <td>.........................................</td>
-                    </tr>
-                    <tr>
-                        <td>Ke</td>
-                        <td>:</td>
-                        <td>.........................................</td>
-                    </tr>
-                    <tr>
-                        <td>Pada tanggal</td>
-                        <td>:</td>
-                        <td>.........................................</td>
-                    </tr>
-                </table>
-                <div class="ttd-box-visum" style="margin-top: 18px; font-style: italic; color: #555;">
-                    ( .................................................... )
-                </div>
-            </td>
-        </tr>
-
-        <!-- BARIS 6: Kepulangan & Pengesahan PPK -->
-        <tr>
-            <td>
-                <table class="table-field">
-                    <tr>
-                        <td style="width: 45%;">Tiba Kembali<br>(Tempat kedudukan)</td>
+                        <td style="width: 48%;">Tiba Kembali<br>(Tempat kedudukan)</td>
                         <td style="width: 4%;">:</td>
                         <td>{{ $trip->asal_kota ?? 'Palu' }}</td>
                     </tr>
                     <tr>
                         <td>Pada Tanggal</td>
                         <td>:</td>
-                        <td>.........................................</td>
+                        <td>{{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y') }}</td>
                     </tr>
                 </table>
-                <div class="ttd-box-visum" style="margin-top: 10px;">
-                    <span>Pejabat Pembuat Komitmen</span>
-                    <div style="height: 35px;"></div>
-                    <span class="font-bold">Abraham Hariyanto, S.H., M.H.</span><br>
-                    <span>NIP. 198104052005011001</span>
+
+                <div class="ttd-center" style="margin-top: 12px;">
+                    Pejabat Pembuat Komitmen
+                    <div class="ttd-space"></div>
+                    <strong><u>{{ $ppk->name ?? 'Abraham Haryanto' }}{{ isset($ppk->gelar) ? ', '.$ppk->gelar : ', S.H., M.H.' }}</u></strong><br>
+                    NIP. {{ $ppk->nip ?? '198104052005011001' }}
                 </div>
             </td>
             <td>
-                <p style="margin: 0; text-align: justify; font-size: 8pt; line-height: 1.25;">
-                    Telah diperiksa, dengan keterangan bahwa perjalanan tersebut, diatas benar dilakukan atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.
+                <p style="margin: 0; font-size: 7.8pt; text-align: justify; line-height: 1.25;">
+                    Telah diperiksa, dengan keterangan bahwa perjalanan tersebut diatas benar dilakukan atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.
                 </p>
-                <div class="ttd-box-visum" style="margin-top: 10px;">
-                    <span>Pejabat Pembuat Komitmen</span>
-                    <div style="height: 35px;"></div>
-                    <span class="font-bold">Abraham Hariyanto, S.H., M.H.</span><br>
-                    <span>NIP. 198104052005011001</span>
+
+                <div class="ttd-center" style="margin-top: 18px;">
+                    Pejabat Pembuat Komitmen
+                    <div class="ttd-space"></div>
+                    <strong><u>{{ $ppk->name ?? 'Abraham Haryanto' }}{{ isset($ppk->gelar) ? ', '.$ppk->gelar : ', S.H., M.H.' }}</u></strong><br>
+                    NIP. {{ $ppk->nip ?? '198104052005011001' }}
                 </div>
+            </td>
+        </tr>
+
+        <!-- BARIS 6: Catatan Lain-Lain -->
+        <tr>
+            <td colspan="2" style="padding: 3px 6px;">
+                <strong>CATATAN LAIN-LAIN :</strong>
             </td>
         </tr>
     </table>
 
-    <!-- Bagian Catatan & Perhatian Bawah -->
-    <table class="catatan-box">
-        <tr>
-            <td style="font-weight: bold; text-decoration: underline; padding-bottom: 2px;">
-                CATATAN LAIN-LAIN
-            </td>
-        </tr>
-        <tr>
-            <td style="line-height: 1.35; padding-top: 2px;">
-                <strong>PERHATIAN :</strong><br>
-                PPK yang menerbitkan SPD, Pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba, serta bendahara pengeluaran bertanggung jawab berdasarkan peraturan-peraturan Keuangan Negara apabila negara menderita rugi akibat kesalahan, kelalaian dan kealpaannya.
-            </td>
-        </tr>
-    </table>
+    <!-- Kotak Klausul Perhatian -->
+    <div class="box-perhatian">
+        <strong>PERHATIAN :</strong><br>
+        PPK yang menerbitkan SPD, Pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba, serta bendahara pengeluaran bertanggung jawab berdasarkan peraturan-peraturan Keuangan Negara apabila negara menderita rugi akibat kesalahan, kelalaian dan kealpaannya.
+    </div>
 
 </body>
 </html>

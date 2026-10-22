@@ -10,7 +10,12 @@ class TripExpense extends Model
     use HasFactory;
 
     protected $table = 'trip_expenses';
-    protected $guarded = ['id'];
+
+    // Matikan timestamps otomatis karena tabel tidak memiliki created_at/updated_at
+    public $timestamps = false;
+
+    // Izinkan semua kolom diisi secara mass-assignment
+    protected $guarded = [];
 
     public function trip()
     {

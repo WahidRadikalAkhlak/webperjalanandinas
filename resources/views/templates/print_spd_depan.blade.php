@@ -2,95 +2,68 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Surat Perjalanan Dinas (SPD) - {{ $trip->nomor_surat }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPD Lembar 1 - {{ $employee->name ?? 'Pegawai' }}</title>
     <style>
         @page {
             size: A4 portrait;
-            margin: 12mm 15mm;
+            margin: 10mm 15mm;
         }
-        * {
-            box-sizing: border-box;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
+        * { box-sizing: border-box; }
         body {
-            font-family: "Times New Roman", Times, serif;
-            font-size: 10pt;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 9.5pt;
             line-height: 1.3;
             color: #000;
-            background-color: #fff;
+            background: #fff;
             margin: 0;
             padding: 0;
         }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .font-bold { font-weight: bold; }
-
-        /* Container Kop Atas */
-        .kop-wrapper {
-            position: relative;
+        .header-table {
+            width: 100%;
             margin-bottom: 8px;
-            min-height: 95px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 6px;
         }
-
-        .instansi-left {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 48%;
-            font-size: 9pt;
-            line-height: 1.25;
+        .header-left {
+            font-size: 8pt;
+            font-weight: bold;
+            line-height: 1.2;
         }
-
-        .garuda-center {
+        .header-center {
             text-align: center;
-            margin: 0 auto;
-            width: 100%;
         }
-
-        .garuda-center img {
-            width: 58px;
-            height: auto;
-            display: block;
-            margin: 0 auto 3px auto;
-        }
-
-        .meta-right {
-            position: absolute;
-            right: 0;
-            top: 0;
-            width: 45%;
-            font-size: 9pt;
-        }
-        .meta-right table { width: 100%; border-collapse: collapse; }
-        .meta-right td { padding: 1px 2px; vertical-align: top; }
-
-        .clear { clear: both; }
-
-        .table-spd {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-        .table-spd th, .table-spd td {
-            border: 1px solid #000;
-            padding: 4.5px 6px;
+        .header-right {
+            font-size: 8pt;
+            text-align: right;
             vertical-align: top;
         }
-        .sub-table {
+        .main-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 11pt;
+            text-decoration: underline;
+            margin-top: 6px;
+            margin-bottom: 12px;
+        }
+        .spd-table {
             width: 100%;
             border-collapse: collapse;
+            font-size: 9pt;
         }
-        .sub-table td {
-            border: none;
-            padding: 2px 0;
+        .spd-table th, .spd-table td {
+            border: 1px solid #000;
+            padding: 4px 6px;
+            vertical-align: top;
         }
-        .ttd-box {
-            margin-top: 20px;
-            float: right;
-            width: 48%;
-            text-align: center;
-            font-size: 10pt;
+        .col-no { width: 30px; text-align: center; }
+        .col-label { width: 230px; }
+        .col-val { }
+        .ttd-table {
+            width: 100%;
+            margin-top: 15px;
+            font-size: 9pt;
+            page-break-inside: avoid;
         }
         @media print {
             .no-print { display: none !important; }
@@ -98,183 +71,163 @@
     </style>
 </head>
 <body>
-    <div class="no-print" style="background: #f1f5f9; padding: 10px; margin-bottom: 15px; border-radius: 8px;">
-        <button onclick="window.print()" style="padding: 6px 16px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">Cetak Dokumen SPD (Print / PDF)</button>
+
+    <div class="no-print" style="background: #f1f5f9; padding: 10px; margin-bottom: 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 11px;"><strong>Cetak Lembar SPD Depan:</strong> {{ $employee->name ?? '-' }}</span>
+        <button onclick="window.print()" style="padding: 6px 14px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px;">
+            Cetak Dokumen SPD (Print / PDF)
+        </button>
     </div>
 
-    <!-- KOP RESMI SPD LEMBAR DEPAN -->
-    <div class="kop-wrapper">
-        <!-- Kiri: Satker Kemenkumham Sulteng -->
-        <div class="instansi-left">
-            <p class="font-bold" style="margin: 0;">KEMENTERIAN HUKUM R.I.</p>
-            <p class="font-bold" style="margin: 0;">KANTOR WILAYAH SULAWESI TENGAH</p>
-            <p style="margin: 0; font-size: 8pt; color: #333;">Jalan Dewi Sartika No. 23 Palu Selatan</p>
-        </div>
-
-        <!-- Kanan: Nomor & Lembar SPD -->
-        <div class="meta-right">
-            <table>
-                <tr>
-                    <td style="width: 32%;">Lembar ke</td>
-                    <td style="width: 5%;">:</td>
-                    <td>.........................................</td>
-                </tr>
-                <tr>
-                    <td>Kode No.</td>
-                    <td>:</td>
-                    <td>.........................................</td>
-                </tr>
-                <tr>
-                    <td>Nomor</td>
-                    <td>:</td>
-                    <td class="font-bold">{{ $trip->nomor_surat ?? 'W.24-UM.01.01-727 TAHUN 2026' }}</td>
-                </tr>
-            </table>
-        </div>
-
-        <!-- Tengah: Lambang Garuda & Teks Menteri Keuangan RI -->
-        <div class="garuda-center">
-            <img src="{{ asset('images/garuda.png') }}" alt="Lambang Garuda Pancasila">
-            <p class="font-bold" style="margin: 0; font-size: 10pt; letter-spacing: 0.5px;">MENTERI KEUANGAN</p>
-            <p class="font-bold" style="margin: 0; font-size: 10pt; letter-spacing: 0.5px;">REPUBLIK INDONESIA</p>
-        </div>
-    </div>
-    <div class="clear"></div>
-
-    <h4 class="text-center font-bold" style="letter-spacing: 1px; margin: 12px 0 10px 0;">SURAT PERJALANAN DINAS</h4>
-
-    <!-- 10 Butir Isian Baku SPD -->
-    <table class="table-spd">
+    <!-- Header Kanwil & Kementerian Keuangan -->
+    <table class="header-table">
         <tr>
-            <td style="width: 4%;" class="text-center">1.</td>
-            <td style="width: 40%;">Pejabat Pembuat Komitmen</td>
-            <td style="width: 56%;" class="font-bold">Abraham Hariyanto, S.H., M.H</td>
+            <td style="width: 35%;" class="header-left">
+                KEMENTERIAN HUKUM R.I.<br>
+                KANTOR WILAYAH SULAWESI TENGAH<br>
+                <span style="font-size: 7pt; font-weight: normal;">Jalan Dewi Sartika No. 23 Palu Selatan</span>
+            </td>
+            <td style="width: 30%;" class="header-center">
+                <div style="font-weight: bold; font-size: 9pt;">MENTERI KEUANGAN<br>REPUBLIK INDONESIA</div>
+            </td>
+            <td style="width: 35%;" class="header-right">
+                <table style="width: 100%; font-size: 8pt; text-align: left;">
+                    <tr>
+                        <td style="width: 45%;">Lembar ke</td>
+                        <td style="width: 5%;">:</td>
+                        <td>..............</td>
+                    </tr>
+                    <tr>
+                        <td>Kode No.</td>
+                        <td>:</td>
+                        <td>..............</td>
+                    </tr>
+                    <tr>
+                        <td>Nomor</td>
+                        <td>:</td>
+                        <td><strong>{{ $trip->nomor_surat }}</strong></td>
+                    </tr>
+                </table>
+            </td>
         </tr>
+    </table>
+
+    <div class="main-title">SURAT PERJALANAN DINAS</div>
+
+    <!-- Tabel 10 Butir SPD Baku PMK No. 119/2023 -->
+    <table class="spd-table">
         <tr>
-            <td class="text-center">2.</td>
-            <td>Nama / NIP Pegawai yang melaksanakan perjalanan dinas</td>
-            <td>
-                <strong>{{ $trip->user->name ?? 'Pegawai Pelaksana' }}{{ $trip->user->gelar ? ', '.$trip->user->gelar : '' }}</strong><br>
-                NIP. {{ $trip->user->nip ?? '-' }}
+            <td class="col-no">1.</td>
+            <td class="col-label">Pejabat Pembuat Komitmen</td>
+            <td class="col-val">
+                <strong>{{ $ppk->name ?? 'Abraham Haryanto' }}{{ isset($ppk->gelar) ? ', '.$ppk->gelar : ', S.H., M.H.' }}</strong>
             </td>
         </tr>
         <tr>
-            <td class="text-center">3.</td>
-            <td>
+            <td class="col-no">2.</td>
+            <td class="col-label">Nama / NIP Pegawai yang melaksanakan perjalanan dinas</td>
+            <td class="col-val">
+                <strong>{{ $employee->name ?? 'Pegawai' }}{{ !empty($employee->gelar) ? ', '.$employee->gelar : '' }}</strong><br>
+                <span>NIP. {{ $employee->nip ?? '-' }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td class="col-no">3.</td>
+            <td class="col-label">
                 a. Pangkat dan Golongan menurut GPNS<br>
                 b. Jabatan<br>
                 c. Tingkat Biaya Perjalanan Dinas
             </td>
-            <td>
-                a. {{ $trip->user->golongan ?? 'Penata Muda (III/a)' }}<br>
-                b. {{ $trip->user->jabatan ?? 'Pengelola Layanan Operasional' }}<br>
+            <td class="col-val">
+                a. {{ $employee->pangkat ?? 'Penata' }} ({{ $employee->golongan ?? '-' }})<br>
+                b. {{ $employee->jabatan ?? '-' }}<br>
                 c. C
             </td>
         </tr>
         <tr>
-            <td class="text-center">4.</td>
-            <td>Maksud Perjalanan Dinas</td>
-            <td>{{ $trip->maksud_tujuan }}</td>
+            <td class="col-no">4.</td>
+            <td class="col-label">Maksud Perjalanan Dinas</td>
+            <td class="col-val">{{ $trip->maksud_tujuan }}</td>
         </tr>
         <tr>
-            <td class="text-center">5.</td>
-            <td>Alat Angkut yang Dipergunakan</td>
-            <td>{{ $trip->moda_transportasi ?? 'Kendaraan dinas / operasional' }}</td>
+            <td class="col-no">5.</td>
+            <td class="col-label">Alat Angkut yang Dipergunakan</td>
+            <td class="col-val">{{ $trip->moda_transportasi }}</td>
         </tr>
         <tr>
-            <td class="text-center">6.</td>
-            <td>
+            <td class="col-no">6.</td>
+            <td class="col-label">
                 a. Tempat Berangkat<br>
                 b. Tempat Tujuan
             </td>
-            <td>
-                a. {{ $trip->asal_kota ?? 'Palu' }}<br>
+            <td class="col-val">
+                a. {{ $trip->asal_kota }}<br>
                 b. {{ $trip->tujuan_kota }}
             </td>
         </tr>
         <tr>
-            <td class="text-center">7.</td>
-            <td>
+            <td class="col-no">7.</td>
+            <td class="col-label">
                 a. Lama Perjalanan Dinas<br>
                 b. Tanggal Berangkat<br>
                 c. Tanggal Harus Kembali / Tiba di Tempat Baru
             </td>
-            <td>
-                a. {{ $trip->jumlah_hari ?? 3 }} Hari<br>
-                b. {{ $trip->tanggal_berangkat ? \Carbon\Carbon::parse($trip->tanggal_berangkat)->translatedFormat('d F Y') : '-' }}<br>
-                c. {{ $trip->tanggal_kembali ? \Carbon\Carbon::parse($trip->tanggal_kembali)->translatedFormat('d F Y') : '-' }}
+            <td class="col-val">
+                a. {{ $trip->jumlah_hari }} Hari<br>
+                b. {{ $trip->tanggal_berangkat }}<br>
+                c. {{ $trip->tanggal_kembali }}
             </td>
         </tr>
         <tr>
-            <td class="text-center">8.</td>
-            <td>
-                Pengikut : Nama
-            </td>
-            <td>
-                <table class="sub-table">
-                    <tr>
-                        <td style="width: 45%;"><strong>Nama</strong></td>
-                        <td style="width: 25%;"><strong>Tanggal Lahir</strong></td>
-                        <td style="width: 30%;"><strong>Keterangan</strong></td>
-                    </tr>
-                    @php
-                        $members = $trip->members->where('user_id', '!=', $trip->user_id);
-                    @endphp
-                    @forelse($members as $m)
-                    <tr>
-                        <td>{{ $m->user->name ?? '-' }}</td>
-                        <td>-</td>
-                        <td>{{ $m->peran ?? 'Anggota' }}</td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td>-</td>
-                        <td>-</td>
-                        <td>-</td>
-                    </tr>
-                    @endforelse
-                </table>
-            </td>
+            <td class="col-no">8.</td>
+            <td class="col-label">Pengikut : Nama</td>
+            <td class="col-val">-</td>
         </tr>
         <tr>
-            <td class="text-center">9.</td>
-            <td>
+            <td class="col-no">9.</td>
+            <td class="col-label">
                 Pembebanan Anggaran :<br>
                 a. Instansi<br>
                 b. Mata Anggaran
             </td>
-            <td>
+            <td class="col-val">
                 a. Kantor Wilayah Kementerian Hukum Sulawesi Tengah<br>
-                b. 7110.BAH.001.58.A.524111 Anggaran : DIPA Kantor Wilayah
+                b. {{ $trip->sumber_anggaran }}
             </td>
         </tr>
         <tr>
-            <td class="text-center">10.</td>
-            <td>Keterangan Lain - Lain</td>
-            <td>-</td>
+            <td class="col-no">10.</td>
+            <td class="col-label">Keterangan Lain - Lain</td>
+            <td class="col-val">-</td>
         </tr>
     </table>
 
     <!-- Tanda Tangan PPK -->
-    <div class="ttd-box">
-        <table style="width: 100%; border-collapse: collapse; text-align: left;">
-            <tr>
-                <td style="width: 35%;">Dikeluarkan di</td>
-                <td style="width: 5%;">:</td>
-                <td>{{ $trip->asal_kota ?? 'Palu' }}</td>
-            </tr>
-            <tr>
-                <td>Pada Tanggal</td>
-                <td>:</td>
-                <td>{{ $trip->tanggal_berangkat ? \Carbon\Carbon::parse($trip->tanggal_berangkat)->translatedFormat('d F Y') : date('d F Y') }}</td>
-            </tr>
-        </table>
+    <table class="ttd-table">
+        <tr>
+            <td style="width: 55%;"></td>
+            <td style="width: 45%;">
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="width: 40%;">Dikeluarkan di</td>
+                        <td style="width: 5%;">:</td>
+                        <td>{{ $trip->asal_kota }}</td>
+                    </tr>
+                    <tr>
+                        <td>Pada Tanggal</td>
+                        <td>:</td>
+                        <td>{{ $trip->tanggal_berangkat }}</td>
+                    </tr>
+                </table>
+                <div style="margin-top: 10px; font-weight: bold; text-align: center;">
+                    PEJABAT PEMBUAT KOMITMEN
+                    <div style="height: 55px;"></div>
+                    <u>{{ $ppk->name ?? 'Abraham Haryanto' }}{{ isset($ppk->gelar) ? ', '.$ppk->gelar : ', S.H., M.H.' }}</u><br>
+                    <span style="font-weight: normal;">NIP. {{ $ppk->nip ?? '198104052005011001' }}</span>
+                </div>
+            </td>
+        </tr>
+    </table>
 
-        <p style="margin: 15px 0 0 0; text-align: center;">PEJABAT PEMBUAT KOMITMEN,</p>
-        <div style="height: 55px;"></div>
-        <p class="font-bold" style="text-decoration: underline; margin: 0; text-align: center;">Abraham Hariyanto, S.H., M.H</p>
-        <p style="margin: 0; text-align: center;">NIP. 198104052005011001</p>
-    </div>
-    <div class="clear"></div>
 </body>
 </html>

@@ -12,13 +12,12 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'atasan' || $user->role === 'admin') {
-            $trips = Trip::orderBy('id', 'desc')->get();
+        // Bendahara & PPK dapat memantau seluruh riwayat tugas dinas Kanwil
+        if (in_array($user->role, ['bendahara', 'ppk', 'admin'])) {
+            $trips = Trip::with(['user', 'budgets', 'documents'])->orderBy('id', 'desc')->get();
         } else {
-            $trips = Trip::where('user_id', $user->id)
-                ->orWhereHas('members', function ($q) use ($user) {
-                    $q->where('user_id', $user->id);
-                })
+            $trips = Trip::with(['user', 'budgets', 'documents'])
+                ->where('user_id', $user->id)
                 ->orderBy('id', 'desc')
                 ->get();
         }

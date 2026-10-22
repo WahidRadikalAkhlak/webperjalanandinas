@@ -1,145 +1,138 @@
 @extends('layouts.app')
 
-@section('title', 'Ajukan Perjadin')
-@section('page_title', 'Form Pengajuan Perjalanan Dinas & Anggaran (Langkah 1/2)')
-@section('page_subtitle', 'Isi rincian pokok penugasan, pilih personil rombongan tim, dan tentukan estimasi pos RAB')
+@section('title', 'Ajukan Perjalanan Dinas')
+@section('page_title', 'Form Pengajuan Perjalanan Dinas')
+@section('page_subtitle', 'Pengajuan penugasan dinas oleh Kepegawaian (PPK) untuk diteruskan ke Bendahara Pengeluaran')
 
 @section('content')
-<div class="max-w-5xl bg-white rounded-2xl border border-slate-200 shadow-xs p-8">
-    <form action="{{ route('trips.store') }}" method="POST" class="space-y-8">
+<div class="max-w-4xl bg-white rounded-2xl border border-slate-200 shadow-xs p-8 space-y-6">
+
+    <div class="border-b border-slate-100 pb-4 flex justify-between items-center">
+        <div>
+            <h3 class="text-base font-bold text-slate-800">Informasi Pokok Penugasan</h3>
+            <p class="text-xs text-slate-500">Rincian penugasan dan berkas Nota Dinas akan dikirim langsung ke Bendahara untuk penetapan pos RAB dan penerbitan ST/SPD.</p>
+        </div>
+        <span class="px-3 py-1 bg-sky-50 text-sky-700 text-xs font-bold rounded-full border border-sky-100">
+            Kepegawaian / PPK
+        </span>
+    </div>
+
+    @if ($errors->any())
+    <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 space-y-1">
+        <strong class="block font-bold">Terjadi kesalahan pada formulir:</strong>
+        <ul class="list-disc list-inside space-y-0.5">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
+    <form action="{{ route('trips.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
-        <!-- 1. INFORMASI PENUGASAN -->
-        <div class="space-y-4">
-            <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-bold flex items-center justify-center text-xs">1</span>
-                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Informasi Pokok Penugasan</h3>
-                </div>
-                <span class="text-xs font-semibold px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg">Langkah 1 dari 2</span>
-            </div>
+        <!-- Bidang / Divisi Pelaksana -->
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Bidang / Subbidang Pemohon *</label>
+            <input type="text" name="bidang_tujuan" value="{{ old('bidang_tujuan') }}" required placeholder="Contoh: Divisi Pelayanan Hukum / Bidang Kekayaan Intelektual" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
 
+        <!-- Maksud & Tujuan -->
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Maksud / Tujuan Perjalanan Dinas *</label>
+            <textarea name="maksud_tujuan" rows="3" required placeholder="Contoh: Penguatan Tugas dan Fungsi Layanan Kekayaan Intelektual melalui Kegiatan Sosialisasi dan Pencegahan Pelanggaran KI" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none leading-relaxed">{{ old('maksud_tujuan') }}</textarea>
+        </div>
+
+        <!-- Kota Asal, Provinsi & Kota Tujuan -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Tujuan Pengajuan (Atasan Penyetuju) *</label>
-                <select name="bidang_tujuan" required class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <option value="" disabled selected>-- Pilih Pejabat Penyetuju --</option>
-                    <option value="Kepala Kantor Wilayah (Kakanwil)">Kepala Kantor Wilayah (Kakanwil) - Hendrik Pagiling, S.H., M.H.</option>
-                    <option value="Kepala Divisi Pelayanan Hukum (Kadiv Yankum)">Kepala Divisi Pelayanan Hukum (Kadiv Yankum) - Herman Prasetyo, S.H., M.H.</option>
-                    <option value="Kepala Divisi P3H (Kadiv P3H)">Kepala Divisi P3H (Kadiv P3H) - Rina Wulandari, S.H., M.H.</option>
-                    <option value="Kepala Bagian Umum (KABAG)">Kepala Bagian Umum (KABAG) - Ahmad Faisal, S.Sos., M.M.</option>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kota Asal *</label>
+                <input type="text" name="asal_kota" value="{{ old('asal_kota', 'Palu') }}" required class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Provinsi Tujuan *</label>
+                <input type="text" name="provinsi_tujuan" value="{{ old('provinsi_tujuan', 'Sulawesi Tengah') }}" required class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kabupaten / Kota Tujuan *</label>
+                <input type="text" name="tujuan_kota" value="{{ old('tujuan_kota') }}" required placeholder="Contoh: Kab. Poso / Kab. Banggai" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            </div>
+        </div>
+
+        <!-- Jadwal & Moda Transportasi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Berangkat *</label>
+                <input type="date" name="tanggal_berangkat" value="{{ old('tanggal_berangkat') }}" required class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kembali *</label>
+                <input type="date" name="tanggal_kembali" value="{{ old('tanggal_kembali') }}" required class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Moda Transportasi *</label>
+                <select name="moda_transportasi" class="w-full text-xs px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
+                    <option value="Kendaraan dinas / operasional">Kendaraan dinas / operasional</option>
+                    <option value="Transportasi Darat (Rental/Umum)">Transportasi Darat (Rental/Umum)</option>
+                    <option value="Pesawat Udara">Pesawat Udara</option>
+                    <option value="Transportasi Laut / Kapal">Transportasi Laut / Kapal</option>
                 </select>
             </div>
-
-            <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Maksud / Tujuan Perjalanan Dinas *</label>
-                <textarea name="maksud_tujuan" rows="3" required placeholder="Contoh: Koordinasi Penguatan Layanan Kekayaan Intelektual..." class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"></textarea>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Kota Asal *</label>
-                    <input type="text" name="asal_kota" value="Palu" required class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Provinsi Tujuan *</label>
-                    <input type="text" name="provinsi_tujuan" value="Sulawesi Tengah" required class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Kabupaten / Kota Tujuan *</label>
-                    <input type="text" name="tujuan_kota" placeholder="Contoh: Kab. Morowali" required class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Tanggal Berangkat *</label>
-                    <input type="date" name="tanggal_berangkat" required class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Tanggal Kembali *</label>
-                    <input type="date" name="tanggal_kembali" required class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Moda Transportasi *</label>
-                    <select name="moda_transportasi" class="w-full text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                        <option value="Kendaraan dinas / operasional">Kendaraan dinas / operasional</option>
-                        <option value="Transportasi Darat Umum">Transportasi Darat Umum</option>
-                        <option value="Pesawat Udara">Pesawat Udara</option>
-                        <option value="Transportasi Laut / Kapal">Transportasi Laut / Kapal</option>
-                    </select>
-                </div>
-            </div>
         </div>
 
-        <!-- 2. ROMBONGAN TIM PELAKSANA (PENGAJUAN BANYAK ORANG DALAM 1 SURAT) -->
-        <div class="space-y-3 pt-2">
-            <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">2</span>
-                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Rombongan Tim Pelaksana</h3>
+        <!-- Pilihan Personil yang Ditugaskan (Sesuai Nota Dinas) -->
+        <div class="space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        Personil yang Ditugaskan dalam Nota Dinas *
+                    </label>
+                    <span class="text-[11px] text-slate-500">Centang pegawai yang tercantum dalam Nota Dinas untuk diterbitkan ST & SPD</span>
                 </div>
-                <span class="text-xs text-slate-500">Anda otomatis terdaftar sebagai <strong>Ketua Tim</strong></span>
             </div>
 
-            <p class="text-xs text-slate-500">Pilih rekan pegawai yang ikut dalam penugasan ini (lampiran Surat Tugas otomatis memuat nama-nama ini):</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-48 overflow-y-auto p-3 border border-slate-200 rounded-xl bg-slate-50/50">
-                @forelse($pegawai as $p)
-                <label class="flex items-center gap-3 p-2 bg-white rounded-lg border border-slate-200 text-xs hover:border-sky-300 cursor-pointer">
-                    <input type="checkbox" name="members[]" value="{{ $p->id }}" class="rounded text-sky-600 focus:ring-sky-500">
-                    <div>
-                        <span class="font-bold text-slate-800">{{ $p->name }}{{ $p->gelar ? ', '.$p->gelar : '' }}</span>
-                        <span class="block text-[11px] text-slate-500">NIP: {{ $p->nip }} &bull; {{ $p->jabatan }}</span>
+            <div class="max-h-52 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 p-2 bg-slate-50/50">
+                @foreach($pegawai as $p)
+                <label class="flex items-center gap-3 p-2 hover:bg-white rounded-lg cursor-pointer text-xs">
+                    <input type="checkbox" name="personil_ids[]" value="{{ $p->id }}"
+                        {{ (is_array(old('personil_ids')) && in_array($p->id, old('personil_ids'))) ? 'checked' : '' }}
+                        class="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-500">
+                    <div class="flex-1">
+                        <strong class="text-slate-800">{{ $p->name }}{{ $p->gelar ? ', '.$p->gelar : '' }}</strong>
+                        <span class="block text-[11px] text-slate-400">
+                            NIP: {{ $p->nip ?? '-' }} &bull; Gol: {{ $p->golongan ?? '-' }} ({{ $p->pangkat ?? '-' }}) &bull; {{ $p->jabatan ?? '-' }}
+                        </span>
                     </div>
                 </label>
-                @empty
-                <p class="text-xs text-slate-400 col-span-2 py-2">Tidak ada data pegawai lain di database.</p>
-                @endforelse
+                @endforeach
             </div>
         </div>
 
-        <!-- 3. ESTIMASI ANGGARAN PERJADIN (RAB) -->
-        <div class="space-y-4 pt-2">
-            <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs">3</span>
-                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Rencana Anggaran Biaya (RAB Diajukan)</h3>
-                </div>
-                <span class="text-xs text-slate-500">Standar Biaya Masukan PMK No. 119/2023</span>
+        <!-- Unggah Dokumen Nota Dinas Permohonan -->
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold text-slate-800">
+                    Dokumen Nota Dinas Permohonan Surat Tugas *
+                </label>
+                <a href="{{ route('templates.nota_dinas.create') }}" target="_blank" class="text-[11px] font-bold text-sky-600 hover:text-sky-700 underline">
+                    Buat template Nota Dinas &rarr;
+                </a>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <label class="block text-xs font-bold text-slate-800">1. Biaya Transportasi (BBM, Tol, Tiket)</label>
-                    <input type="number" name="budget_transport" placeholder="Nominal Rp" value="0" class="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <input type="text" name="desc_transport" value="BBM, Tol, dan Tiket Transport" class="w-full text-[11px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-600">
-                </div>
-
-                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <label class="block text-xs font-bold text-slate-800">2. Biaya Penginapan / Hotel</label>
-                    <input type="number" name="budget_hotel" placeholder="Nominal Rp" value="0" class="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <input type="text" name="desc_hotel" value="Hotel / Penginapan Tempat Tugas" class="w-full text-[11px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-600">
-                </div>
-
-                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <label class="block text-xs font-bold text-slate-800">3. Uang Harian (Uang Saku & Konsumsi)</label>
-                    <input type="number" name="budget_uang_harian" placeholder="Nominal Rp" value="0" class="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <input type="text" name="desc_uang_harian" value="Uang saku & konsumsi selama dinas" class="w-full text-[11px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-600">
-                </div>
-
-                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <label class="block text-xs font-bold text-slate-800">4. Biaya Lainnya / Biaya Riil Tak Terduga</label>
-                    <input type="number" name="budget_lainnya" placeholder="Nominal Rp" value="0" class="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <input type="text" name="desc_lainnya" value="Biaya representasi / tak terduga" class="w-full text-[11px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-600">
-                </div>
-            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+                Lampirkan berkas Nota Dinas yang sudah memuat daftar personil yang ditugaskan.
+            </p>
+            <input type="file" name="dokumen_nota_dinas" required accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-2 bg-white border border-slate-300 rounded-lg focus:outline-none">
+            <p class="text-[10px] text-slate-400">Format yang diterima: PDF, JPG, PNG (Maksimal 10MB)</p>
         </div>
 
-        <!-- Tombol Lanjut ke Langkah 2 -->
-        <div class="pt-6 border-t border-slate-100 flex justify-end gap-3">
-            <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">Batal</a>
-            <button type="submit" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2">
-                <span>Lanjut ke Pratinjau Dokumen & Lampiran</span>
-                <i class="fa-solid fa-arrow-right"></i>
+        <!-- Tombol Aksi -->
+        <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+            <a href="{{ route('dashboard') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
+                Batal
+            </a>
+            <button type="submit" class="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Kirim Pengajuan ke Bendahara</span>
             </button>
         </div>
     </form>

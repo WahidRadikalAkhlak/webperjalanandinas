@@ -1,245 +1,358 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Pengajuan Perjadin')
-@section('page_title', 'Tinjau Rincian Pengajuan Perjadin')
-@section('page_subtitle', 'Verifikasi berkas persyaratan, rincian anggaran RAB, dan terbitkan TTE resmi')
+@section('title', 'Verifikasi & Input RAB Perjadin')
+@section('page_title', 'Verifikasi & Penetapan RAB Perjadin')
+@section('page_subtitle', 'Tinjau Nota Dinas, tetapkan estimasi RAB, dan terbitkan Surat Tugas beserta SPD resmi')
 
 @section('content')
 <div class="space-y-6 max-w-6xl">
 
-    <!-- Header Ringkasan & Status -->
+    <!-- Header Ringkasan & Status Perjalanan -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-2">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 uppercase tracking-wider">
                     {{ $trip->nomor_surat }}
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
-                    @if($trip->dynamic_status === 'Akan Datang') bg-purple-100 text-purple-800
-                    @elseif($trip->dynamic_status === 'Berlangsung') bg-sky-100 text-sky-800
-                    @elseif($trip->dynamic_status === 'Menunggu Berkas SPJ') bg-amber-100 text-amber-800
-                    @elseif($trip->dynamic_status === 'Selesai') bg-emerald-100 text-emerald-800
-                    @else bg-slate-100 text-slate-800 @endif">
-                    Status: {{ $trip->dynamic_status }}
-                </span>
+
+                @if($trip->dynamic_status === 'Akan Datang')
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
+                        <i class="fa-solid fa-calendar-day mr-1"></i>Akan Datang
+                    </span>
+                @elseif($trip->dynamic_status === 'Sedang Berlangsung')
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
+                        <i class="fa-solid fa-person-walking-luggage mr-1"></i>Sedang Berlangsung
+                    </span>
+                @elseif($trip->dynamic_status === 'Perlu SPJ Pasca-Dinas')
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                        <i class="fa-solid fa-file-circle-exclamation mr-1"></i>Perlu SPJ Rampung
+                    </span>
+                @elseif(str_contains($trip->dynamic_status, 'Selesai'))
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        <i class="fa-solid fa-circle-check mr-1"></i>Selesai (SPJ Rampung)
+                    </span>
+                @else
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                        {{ $trip->status }}
+                    </span>
+                @endif
             </div>
             <h3 class="text-base font-bold text-slate-900">{{ $trip->maksud_tujuan }}</h3>
             <p class="text-xs text-slate-500 mt-1">
-                Diajukan oleh: <strong class="text-slate-700">{{ $trip->user->name }}{{ $trip->user->gelar ? ', '.$trip->user->gelar : '' }}</strong> (NIP: {{ $trip->user->nip }}) &bull; Unit: {{ $trip->user->unit_kerja ?? 'Kanwil Sulteng' }}
+                Tujuan: <strong>{{ $trip->tujuan_kota }}</strong> &bull; Jadwal: {{ $trip->tanggal_berangkat }} s/d {{ $trip->tanggal_kembali }} ({{ $trip->jumlah_hari }} Hari)
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
-            <a href="{{ route('approvals.index') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
-                &larr; Kembali
-            </a>
-
-            @if($trip->status === 'Menunggu')
-            <button onclick="bukaModalRevisi()" class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
-                <i class="fa-solid fa-pen-to-square"></i>
-                <span>Minta Revisi</span>
-            </button>
-
-            <form action="{{ route('approvals.approve', $trip->id) }}" method="POST" onsubmit="return confirm('Apakah Anda menyetujui penugasan ini dan menandatangani secara elektronik (TTE)?')">
-                @csrf
-                <button type="submit" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2">
-                    <i class="fa-solid fa-signature"></i>
-                    <span>Setujui & TTE</span>
-                </button>
-            </form>
-            @endif
-        </div>
+        <a href="{{ route('approvals.index') }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition self-start md:self-center">
+            &larr; Kembali ke Daftar
+        </a>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- KOLOM KIRI: DETAIL PENUGASAN, TIM & RAB (2/3) -->
+        <!-- KOLOM KIRI: FORM RAB & FORM SPJ PASCA-DINAS (2/3) -->
         <div class="lg:col-span-2 space-y-6">
 
-            <!-- 1. Informasi Pokok & Jadwal -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-                <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-100 pb-2">
-                    1. Rincian Pelaksanaan Penugasan
-                </h4>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+            <!-- 1. FORM PENETAPAN ANGGARAN (RAB) OLEH BENDAHARA -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+                <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
                     <div>
-                        <span class="text-slate-400 block">Rute Perjalanan</span>
-                        <strong class="text-slate-800 text-sm">{{ $trip->asal_kota }} &rarr; {{ $trip->tujuan_kota }}</strong>
+                        <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">
+                            Penetapan Anggaran Biaya (RAB) oleh Keuangan
+                        </h4>
+                        <p class="text-[11px] text-slate-500">
+                            Durasi Perjadin: <strong class="text-sky-700">{{ $trip->jumlah_hari }} Hari</strong> ({{ $trip->tanggal_berangkat }} s/d {{ $trip->tanggal_kembali }})
+                        </p>
                     </div>
-                    <div>
-                        <span class="text-slate-400 block">Jadwal Penugasan</span>
-                        <strong class="text-slate-800">{{ $trip->tanggal_berangkat }} s/d {{ $trip->tanggal_kembali }}</strong>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 block">Durasi</span>
-                        <strong class="text-slate-800">{{ $trip->jumlah_hari }} Hari Kalender</strong>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 block">Moda Transportasi</span>
-                        <strong class="text-slate-800">{{ $trip->moda_transportasi }}</strong>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 block">Tujuan Pengajuan</span>
-                        <strong class="text-slate-800">{{ $trip->bidang_tujuan }}</strong>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 block">Beban Anggaran</span>
-                        <strong class="text-slate-800">{{ $trip->sumber_anggaran }}</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. Rombongan Pelaksana (Tim) -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-                <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-100 pb-2">
-                    2. Personil Tim Pelaksana ({{ $trip->members->count() }} Orang)
-                </h4>
-                <div class="divide-y divide-slate-100">
-                    @foreach($trip->members as $idx => $m)
-                    <div class="py-2.5 flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-3">
-                            <span class="w-6 h-6 rounded-full bg-slate-100 font-bold flex items-center justify-center text-slate-600 text-[11px]">{{ $idx + 1 }}</span>
-                            <div>
-                                <span class="font-bold text-slate-800">{{ $m->user->name ?? 'Pegawai' }}{{ $m->user->gelar ? ', '.$m->user->gelar : '' }}</span>
-                                <span class="block text-[11px] text-slate-400">NIP: {{ $m->user->nip ?? '-' }} &bull; Gol: {{ $m->user->golongan ?? '-' }} &bull; {{ $m->user->jabatan ?? '-' }}</span>
-                            </div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold {{ $m->peran === 'Ketua' ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700' }}">
-                            {{ $m->peran }}
+                    <div class="text-right">
+                        <span class="text-[10px] text-slate-400 block uppercase font-bold">Total Estimasi RAB</span>
+                        <span class="text-sm font-bold text-emerald-700" id="grandTotalDisplay">
+                            Rp {{ number_format($trip->budgets->sum('estimasi_biaya'), 0, ',', '.') }}
                         </span>
                     </div>
-                    @endforeach
                 </div>
+
+                <form action="{{ route('approvals.store.rab', $trip->id) }}" method="POST" class="space-y-4" id="formRab">
+                    @csrf
+
+                    <!-- 1. Biaya Transportasi (Total Riil) -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-xs font-bold text-slate-700">1. Biaya Transportasi (Tiket / Sewa / BBM)</label>
+                            <span class="text-xs font-bold text-slate-600" id="totalTransportDisplay">Rp 0</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            @php
+                                $transportBudget = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'transportasi');
+                            @endphp
+                            <input type="number" name="budget_transport" id="inputTransport" value="{{ $transportBudget->estimasi_biaya ?? 0 }}" placeholder="Nominal Total Rp" class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white font-semibold text-slate-800" oninput="hitungSemua()">
+                            <input type="text" name="desc_transport" value="{{ $transportBudget->keterangan ?? 'BBM, Tol, dan Tiket Transport' }}" placeholder="Keterangan rincian" class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                        </div>
+                    </div>
+
+                    <!-- 2. Biaya Penginapan (Per Hari/Malam x Durasi Hari) -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-xs font-bold text-slate-700">2. Biaya Penginapan / Hotel (Per Malam)</label>
+                            <span class="text-xs font-bold text-indigo-700" id="totalHotelDisplay">Rp 0</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <div>
+                                <label class="text-[10px] text-slate-400 font-bold block mb-0.5">Tarif per Malam (Rp):</label>
+                                @php
+                                    $hotelBudget = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'penginapan');
+                                    $hotelPerDay = ($hotelBudget && $trip->jumlah_hari > 0) ? round($hotelBudget->estimasi_biaya / $trip->jumlah_hari) : 0;
+                                @endphp
+                                <input type="number" name="hotel_per_hari" id="inputHotelPerHari" value="{{ $hotelPerDay }}" placeholder="Contoh: 500000" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white font-semibold text-slate-800" oninput="hitungSemua()">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 font-bold block mb-0.5">Durasi (Hari/Malam):</label>
+                                <input type="text" readonly value="{{ $trip->jumlah_hari }} Hari" class="w-full text-xs px-3 py-2 border border-slate-200 bg-slate-100 rounded-lg text-slate-600 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 font-bold block mb-0.5">Total Penginapan:</label>
+                                <input type="hidden" name="budget_hotel" id="inputTotalHotel" value="{{ $hotelBudget->estimasi_biaya ?? 0 }}">
+                                <input type="text" id="displayTotalHotelInput" readonly value="Rp {{ number_format($hotelBudget->estimasi_biaya ?? 0, 0, ',', '.') }}" class="w-full text-xs px-3 py-2 border border-indigo-200 bg-indigo-50/70 rounded-lg text-indigo-900 font-bold">
+                            </div>
+                        </div>
+                        <input type="text" name="desc_hotel" value="{{ $hotelBudget->keterangan ?? 'Hotel / Penginapan Tempat Tugas' }}" placeholder="Keterangan rincian (nama hotel / tipe kamar)" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white mt-1">
+                    </div>
+
+                    <!-- 3. Uang Harian (Per Hari x Durasi Hari) -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-xs font-bold text-slate-700">3. Uang Harian / Uang Saku & Makan (Per Hari)</label>
+                            <span class="text-xs font-bold text-sky-700" id="totalUangHarianDisplay">Rp 0</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                            <div>
+                                <label class="text-[10px] text-slate-400 font-bold block mb-0.5">Tarif Uang Harian/Hari (Rp):</label>
+                                @php
+                                    $harianBudget = $trip->budgets->first(fn($b) => in_array(strtolower(trim($b->kategori)), ['uang harian', 'uang_harian', 'harian']));
+                                    $harianPerDay = ($harianBudget && $trip->jumlah_hari > 0) ? round($harianBudget->estimasi_biaya / $trip->jumlah_hari) : 0;
+                                @endphp
+                                <input type="number" name="uang_harian_per_hari" id="inputHarianPerHari" value="{{ $harianPerDay }}" placeholder="Contoh: 370000" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white font-semibold text-slate-800" oninput="hitungSemua()">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 font-bold block mb-0.5">Durasi Penugasan:</label>
+                                <input type="text" readonly value="{{ $trip->jumlah_hari }} Hari" class="w-full text-xs px-3 py-2 border border-slate-200 bg-slate-100 rounded-lg text-slate-600 font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 font-bold block mb-0.5">Total Uang Harian:</label>
+                                <input type="hidden" name="budget_uang_harian" id="inputTotalHarian" value="{{ $harianBudget->estimasi_biaya ?? 0 }}">
+                                <input type="text" id="displayTotalHarianInput" readonly value="Rp {{ number_format($harianBudget->estimasi_biaya ?? 0, 0, ',', '.') }}" class="w-full text-xs px-3 py-2 border border-sky-200 bg-sky-50/70 rounded-lg text-sky-900 font-bold">
+                            </div>
+                        </div>
+                        <input type="text" name="desc_uang_harian" value="{{ $harianBudget->keterangan ?? 'Uang saku dan konsumsi harian sesuai SBM' }}" placeholder="Keterangan rincian" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white mt-1">
+                    </div>
+
+                    <!-- 4. Biaya Lainnya -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-xs font-bold text-slate-700">4. Biaya Lainnya / Representasi</label>
+                            <span class="text-xs font-bold text-slate-600" id="totalLainnyaDisplay">Rp 0</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            @php
+                                $lainnyaBudget = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'lainnya');
+                            @endphp
+                            <input type="number" name="budget_lainnya" id="inputLainnya" value="{{ $lainnyaBudget->estimasi_biaya ?? 0 }}" placeholder="Nominal Rp" class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white font-semibold text-slate-800" oninput="hitungSemua()">
+                            <input type="text" name="desc_lainnya" value="{{ $lainnyaBudget->keterangan ?? 'Biaya representasi / tak terduga' }}" placeholder="Keterangan rincian" class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                        <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Simpan RAB & Terbitkan ST / SPD</span>
+                        </button>
+                    </div>
+                </form>
             </div>
 
-            <!-- 3. Rencana Anggaran Biaya (RAB) -->
+            <!-- 2. FORM UNGGAH KELENGKAPAN BERKAS SPJ RAMPUNG (PASCA-PERJADIN) -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-                <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                    <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">
-                        3. Usulan Rencana Anggaran Biaya (RAB)
-                    </h4>
-                    <span class="text-xs font-bold text-emerald-700">Total: Rp {{ number_format($trip->budgets->sum('estimasi_biaya'), 0, ',', '.') }}</span>
+                <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">
+                            Kelengkapan Berkas SPJ Rampung (Pasca-Perjalanan Dinas)
+                        </h4>
+                        <p class="text-[11px] text-slate-500">Unggah berkas pertanggungjawaban riil setelah kegiatan dinas selesai dilaksanakan.</p>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">
+                        Pertanggungjawaban Keuangan
+                    </span>
                 </div>
-                <table class="w-full text-xs text-left">
-                    <thead>
-                        <tr class="text-slate-400 border-b border-slate-100 font-semibold">
-                            <th class="py-2">Pos Anggaran</th>
-                            <th class="py-2">Uraian / Keterangan</th>
-                            <th class="py-2 text-right">Estimasi (Rp)</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-50">
-                        @forelse($trip->budgets as $b)
-                        <tr>
-                            <td class="py-2.5 font-bold text-slate-700">{{ $b->kategori }}</td>
-                            <td class="py-2.5 text-slate-500">{{ $b->keterangan }}</td>
-                            <td class="py-2.5 text-right font-semibold text-slate-800">Rp {{ number_format($b->estimasi_biaya, 0, ',', '.') }}</td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="3" class="py-3 text-center text-slate-400">Belum ada rincian pos anggaran.</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+
+                <form action="{{ route('approvals.store.spj', $trip->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- 1. Rincian Biaya Riil -->
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                            <label class="block text-xs font-bold text-slate-700">1. Rincian Biaya Perjalanan Dinas (Scan/PDF)</label>
+                            <input type="file" name="file_rincian[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                        </div>
+
+                        <!-- 2. SPTJM -->
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                            <label class="block text-xs font-bold text-slate-700">2. SPTJM Bermaterai (Scan/PDF)</label>
+                            <input type="file" name="file_sptjm[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                        </div>
+
+                        <!-- 3. Laporan Hasil Kegiatan -->
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                            <label class="block text-xs font-bold text-slate-700">3. Laporan Hasil Tugas Dinas</label>
+                            <input type="file" name="file_laporan[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                        </div>
+
+                        <!-- 4. Dokumentasi / Foto -->
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                            <label class="block text-xs font-bold text-slate-700">4. Dokumentasi / Foto Kegiatan</label>
+                            <input type="file" name="file_dokumentasi[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                            <input type="checkbox" name="mark_as_completed" value="1" {{ $trip->status === 'Selesai' ? 'checked' : '' }} class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+                            <span>Tandai Perjalanan Dinas Ini Telah <strong>Selesai (SPJ Rampung)</strong></span>
+                        </label>
+
+                        <button type="submit" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Simpan Dokumen Pasca-Dinas</span>
+                        </button>
+                    </div>
+                </form>
             </div>
 
         </div>
 
-        <!-- KOLOM KANAN: DOKUMEN LAMPIRAN & PRATINJAU DOKUMEN (1/3) -->
+        <!-- KOLOM KANAN: ARSIP DOKUMEN & TERBITAN RESMI ST/SPD (1/3) -->
         <div class="space-y-6">
 
-            <!-- Dokumen yang Dikirim oleh Pengaju -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-                <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-100 pb-2">
-                    Dokumen Lampiran Pengaju
-                </h4>
-
-                @if(count($files) > 0 || $trip->documents->count() > 0)
-                <div class="space-y-2">
-                    @foreach($files as $index => $filePath)
-                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2 overflow-hidden">
-                            <i class="fa-solid fa-file-pdf text-red-500 text-base"></i>
-                            <span class="truncate font-semibold text-slate-700">Berkas Lampiran {{ $index + 1 }}</span>
-                        </div>
-                        <a href="{{ asset('storage/' . $filePath) }}" target="_blank" class="px-2.5 py-1 bg-white border border-slate-200 hover:bg-sky-50 text-sky-700 font-bold rounded-lg text-[11px] shadow-2xs">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka
-                        </a>
-                    </div>
-                    @endforeach
-
-                    @foreach($trip->documents as $doc)
-                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2 overflow-hidden">
-                            <i class="fa-solid fa-file text-sky-500 text-base"></i>
-                            <span class="truncate font-semibold text-slate-700">{{ $doc->nomor_dokumen ?? $doc->jenis_dokumen }}</span>
-                        </div>
-                        <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" class="px-2.5 py-1 bg-white border border-slate-200 hover:bg-sky-50 text-sky-700 font-bold rounded-lg text-[11px] shadow-2xs">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka
-                        </a>
-                    </div>
-                    @endforeach
-                </div>
-                @else
-                <div class="p-6 text-center text-slate-400 text-xs">
-                    <i class="fa-solid fa-folder-open text-2xl text-slate-300 mb-2"></i>
-                    <p>Tidak ada berkas lampiran pendukung yang diunggah.</p>
-                </div>
-                @endif
-            </div>
-
-            <!-- Pratinjau Dokumen Usulan -->
+            <!-- Berkas Terunggah (Nota Dinas Awal & Berkas SPJ) -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
                 <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-100 pb-2">
-                    Pratinjau Usulan SPD
+                    Berkas Terlampir
                 </h4>
-                <a href="{{ route('templates.print.spd.depan', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs rounded-xl transition flex items-center justify-between">
-                    <span class="flex items-center gap-2"><i class="fa-solid fa-id-card text-indigo-600"></i> Lembar Usulan SPD (10 Butir)</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                </a>
-                <a href="{{ route('templates.print.visum', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs rounded-xl transition flex items-center justify-between">
-                    <span class="flex items-center gap-2"><i class="fa-solid fa-stamp text-emerald-600"></i> Lembar Visum SPD</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                </a>
+                @forelse($trip->documents as $doc)
+                <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+                    <div class="truncate pr-2">
+                        <span class="block font-bold text-slate-800 truncate">{{ $doc->nomor_dokumen ?: $doc->jenis_dokumen }}</span>
+                        <span class="text-[10px] text-slate-400">{{ $doc->tanggal_terbit }}</span>
+                    </div>
+                    <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" class="px-3 py-1 bg-white hover:bg-sky-50 text-sky-700 border border-slate-200 text-xs font-bold rounded-lg transition shrink-0">
+                        Buka
+                    </a>
+                </div>
+                @empty
+                <p class="text-xs text-slate-400">Tidak ada berkas terlampir.</p>
+                @endforelse
+            </div>
 
-                <!-- ST hanya tampil jika SUDAH DISETUJUI / DI-ACC -->
-                @if($trip->status !== 'Menunggu' && !str_contains(strtolower($trip->status), 'revisi') && $trip->status !== 'Ditolak')
-                <div class="pt-2 border-t border-slate-100">
-                    <a href="{{ route('templates.print.st', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-xl transition flex items-center justify-between">
-                        <span class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-sky-600"></i> Surat Tugas Terbit (TTE)</span>
+            <!-- Terbitan Dokumen Resmi -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider border-b border-slate-100 pb-2">
+                    Dokumen Resmi yang Diterbitkan
+                </h4>
+
+                <!-- 1 Surat Tugas Gabungan -->
+                <div>
+                    <span class="text-[11px] font-bold text-slate-600 uppercase block mb-1.5">Surat Tugas Resmi (1 Gabungan):</span>
+                    <a href="{{ route('templates.print.st', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-xl transition flex items-center justify-between border border-sky-200 shadow-2xs">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-sky-600"></i> Surat Tugas Gabungan (ST)</span>
                         <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                     </a>
                 </div>
-                @endif
+
+                <!-- Cetak Rincian Biaya Riil (RAB) Hasil Inputan Bendahara -->
+                <div class="pt-1">
+                    <a href="{{ route('templates.print.rincian', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs rounded-xl transition flex items-center justify-between border border-emerald-200 shadow-2xs">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-receipt text-emerald-600"></i> Rincian Biaya Perjadin (RAB)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+
+                <!-- SPD Terpisah Masing-masing Pegawai -->
+                <div class="pt-2 border-t border-slate-100 space-y-2">
+                    <span class="text-[11px] font-bold text-slate-600 uppercase block">
+                        Lembar SPD Terpisah (1 Orang 1 SPD):
+                    </span>
+
+                    @php
+                        $assignedIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
+                        $assignedEmployees = !empty($assignedIds)
+                            ? \App\Models\Employee::whereIn('id', $assignedIds)->get()
+                            : collect();
+                    @endphp
+
+                    @forelse($assignedEmployees as $idx => $emp)
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
+                        <div class="flex items-center justify-between">
+                            <strong class="text-slate-800 font-bold">{{ $idx + 1 }}. {{ $emp->name }}{{ $emp->gelar ? ', '.$emp->gelar : '' }}</strong>
+                            <span class="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded text-slate-600 font-semibold">{{ $emp->golongan ?? '-' }}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1">
+                            <a href="{{ route('templates.print.spd.depan', ['id' => $trip->id, 'employee_id' => $emp->id]) }}" target="_blank" class="text-center py-1.5 px-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-[11px] font-bold border border-indigo-200 transition">
+                                SPD Depan
+                            </a>
+                            <a href="{{ route('templates.print.visum', ['id' => $trip->id, 'employee_id' => $emp->id]) }}" target="_blank" class="text-center py-1.5 px-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-[11px] font-bold border border-emerald-200 transition">
+                                Lembar Visum
+                            </a>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-500 text-xs">
+                        Daftar personil tidak ditemukan.
+                    </div>
+                    @endforelse
+                </div>
+
             </div>
 
         </div>
     </div>
 </div>
 
-<!-- Modal Dialog Revisi -->
-<div id="modalRevisi" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-        <h4 class="font-bold text-slate-800 text-base mb-1">Catatan Koreksi / Revisi</h4>
-        <p class="text-xs text-slate-500 mb-4">{{ $trip->nomor_surat }} &bull; {{ $trip->maksud_tujuan }}</p>
-        <form action="{{ route('approvals.revisi', $trip->id) }}" method="POST">
-            @csrf
-            <textarea name="catatan_revisi" rows="3" required placeholder="Tuliskan catatan perbaikan anggaran atau jadwal dinas..." class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
-            <div class="mt-4 flex justify-end gap-2">
-                <button type="button" onclick="tutupModalRevisi()" class="px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl">Batal</button>
-                <button type="submit" class="px-4 py-2 bg-amber-600 text-white text-xs font-bold rounded-xl">Kirim Catatan</button>
-            </div>
-        </form>
-    </div>
-</div>
-
+<!-- SCRIPT KALKULASI OTOMATIS BERDASARKAN DURASI HARI -->
 <script>
-function bukaModalRevisi() {
-    document.getElementById('modalRevisi').classList.remove('hidden');
+const jumlahHari = {{ (int) ($trip->jumlah_hari ?: 1) }};
+
+function formatRupiah(num) {
+    return 'Rp ' + Math.round(num).toLocaleString('id-ID');
 }
-function tutupModalRevisi() {
-    document.getElementById('modalRevisi').classList.add('hidden');
+
+function hitungSemua() {
+    // 1. Transport
+    const transport = parseFloat(document.getElementById('inputTransport').value) || 0;
+    document.getElementById('totalTransportDisplay').innerText = formatRupiah(transport);
+
+    // 2. Hotel (Per Hari * Jumlah Hari)
+    const hotelPerHari = parseFloat(document.getElementById('inputHotelPerHari').value) || 0;
+    const totalHotel = hotelPerHari * jumlahHari;
+    document.getElementById('inputTotalHotel').value = totalHotel;
+    document.getElementById('displayTotalHotelInput').value = formatRupiah(totalHotel);
+    document.getElementById('totalHotelDisplay').innerText = formatRupiah(totalHotel);
+
+    // 3. Uang Harian (Per Hari * Jumlah Hari)
+    const harianPerHari = parseFloat(document.getElementById('inputHarianPerHari').value) || 0;
+    const totalHarian = harianPerHari * jumlahHari;
+    document.getElementById('inputTotalHarian').value = totalHarian;
+    document.getElementById('displayTotalHarianInput').value = formatRupiah(totalHarian);
+    document.getElementById('totalUangHarianDisplay').innerText = formatRupiah(totalHarian);
+
+    // 4. Lainnya
+    const lainnya = parseFloat(document.getElementById('inputLainnya').value) || 0;
+    document.getElementById('totalLainnyaDisplay').innerText = formatRupiah(lainnya);
+
+    // Total Keseluruhan (Grand Total)
+    const grandTotal = transport + totalHotel + totalHarian + lainnya;
+    document.getElementById('grandTotalDisplay').innerText = formatRupiah(grandTotal);
 }
+
+// Jalankan kalkulasi saat halaman dibuka pertama kali
+document.addEventListener('DOMContentLoaded', hitungSemua);
 </script>
 @endsection

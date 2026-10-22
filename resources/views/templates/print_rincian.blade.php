@@ -2,140 +2,254 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rincian Biaya Perjalanan Dinas - {{ $trip->nomor_surat }}</title>
     <style>
-        @page { size: A4 portrait; margin: 15mm 20mm; }
-        body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.35; color: #000; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .font-bold { font-weight: bold; }
-        .table-data { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        .table-data th, .table-data td { border: 1px solid #000; padding: 5px 8px; font-size: 10pt; }
-        @media print { .no-print { display: none; } }
+        @page {
+            size: A4 portrait;
+            margin: 12mm 18mm 12mm 18mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 9pt;
+            line-height: 1.3;
+            color: #000;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header-instansi {
+            font-size: 8.5pt;
+            font-weight: bold;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .doc-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 11pt;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-table {
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 8.5pt;
+        }
+
+        .meta-table td {
+            padding: 1.5px 0;
+            vertical-align: top;
+        }
+
+        /* Tabel Rincian RAB */
+        .rab-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+            margin-bottom: 8px;
+        }
+
+        .rab-table th, .rab-table td {
+            border: 1px solid #000;
+            padding: 5px 6px;
+            vertical-align: top;
+        }
+
+        .rab-table th {
+            text-align: center;
+            font-weight: bold;
+            background-color: #fafafa;
+        }
+
+        .terbilang-box {
+            font-size: 8.5pt;
+            font-style: italic;
+            margin-bottom: 15px;
+            padding: 2px 0;
+        }
+
+        /* Matriks Tanda Tangan */
+        .ttd-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+            margin-top: 10px;
+        }
+
+        .ttd-table td {
+            vertical-align: top;
+            width: 50%;
+        }
+
+        .ttd-space {
+            height: 52px;
+        }
+
+        .perhitungan-rampung {
+            border-top: 1px dashed #000;
+            margin-top: 14px;
+            padding-top: 8px;
+            width: 100%;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: transparent; }
+        }
     </style>
 </head>
 <body>
-    <div class="no-print" style="background: #f1f5f9; padding: 12px; margin-bottom: 20px; border-radius: 8px;">
-        <button onclick="window.print()" style="padding: 8px 16px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Cetak Dokumen (Print/PDF)</button>
+
+    <!-- Tombol Cetak Dokumen -->
+    <div class="no-print" style="background: #f1f5f9; padding: 10px 14px; margin-bottom: 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #cbd5e1;">
+        <span style="font-size: 11px;">
+            <strong>Rincian Biaya Perjalanan Dinas (RAB):</strong> {{ $trip->nomor_surat }}
+        </span>
+        <button onclick="window.print()" style="padding: 6px 16px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px;">
+            Cetak Dokumen (Print / PDF)
+        </button>
     </div>
 
-    <div>
-        <p class="font-bold" style="margin: 0;">KEMENTERIAN HUKUM R.I.</p>
-        <p class="font-bold" style="margin: 0;">KANTOR WILAYAH SULAWESI TENGAH</p>
+    <!-- Header Kanwil -->
+    <div class="header-instansi">
+        KEMENTERIAN HUKUM R.I.<br>
+        KANTOR WILAYAH SULAWESI TENGAH
     </div>
 
-    <h4 class="text-center font-bold" style="letter-spacing: 1px; margin: 18px 0 12px 0;">RINCIAN BIAYA PERJALANAN DINAS</h4>
+    <div class="doc-title">
+        RINCIAN BIAYA PERJALANAN DINAS
+    </div>
 
-    <table style="width: 100%; margin-bottom: 10px; font-size: 10pt;">
+    <!-- Metadata Dokumen -->
+    <table class="meta-table">
         <tr>
             <td style="width: 25%;">Lampiran SPD Nomor</td>
             <td style="width: 2%;">:</td>
-            <td>{{ $trip->nomor_surat ?? '-' }}</td>
+            <td><strong>{{ $trip->nomor_surat }}</strong></td>
         </tr>
         <tr>
             <td>Tanggal</td>
             <td>:</td>
-            <td>{{ $trip->tanggal_berangkat ? \Carbon\Carbon::parse($trip->tanggal_berangkat)->translatedFormat('d F Y') : date('d F Y') }}</td>
+            <td>{{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y') }}</td>
         </tr>
     </table>
 
-    <table class="table-data">
+    <!-- Tabel Pos Biaya Riil (Hasil Input Bendahara) -->
+    <table class="rab-table">
         <thead>
-            <tr style="background: #f8fafc;">
-                <th style="width: 6%;">No.</th>
-                <th style="width: 44%;">Perincian Biaya</th>
+            <tr>
+                <th style="width: 5%;">No.</th>
+                <th style="width: 45%;">Perincian Biaya</th>
                 <th style="width: 25%;">Jumlah (Rp.)</th>
                 <th style="width: 25%;">Keterangan</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($trip->budgets as $index => $budget)
-                @php
-                    $biaya = ($budget->realisasi_biaya && $budget->realisasi_biaya > 0) ? $budget->realisasi_biaya : $budget->estimasi_biaya;
-                @endphp
-                <tr>
-                    <td class="text-center">{{ $index + 1 }}</td>
-                    <td>
-                        <strong>{{ $budget->kategori }}</strong>
-                        @if($budget->keterangan)
-                            <br><span style="font-size: 9pt; color: #333;">{{ $budget->keterangan }}</span>
-                        @endif
-                    </td>
-                    <td class="text-right">
-                        Rp {{ number_format($biaya, 0, ',', '.') }}
-                    </td>
-                    <td></td>
-                </tr>
+            @forelse($budgets as $idx => $b)
+            <tr>
+                <td style="text-align: center;">{{ $idx + 1 }}</td>
+                <td>
+                    <strong>{{ $b->kategori }}</strong><br>
+                    <span style="font-size: 7.8pt; color: #333;">{{ $b->keterangan }}</span>
+                </td>
+                <td style="text-align: right;">
+                    Rp {{ number_format($b->estimasi_biaya, 0, ',', '.') }}
+                </td>
+                <td></td>
+            </tr>
             @empty
-                <tr>
-                    <td colspan="4" class="text-center" style="font-style: italic; color: #666;">
-                        Rincian anggaran belum diinput pada perjalanan dinas ini.
-                    </td>
-                </tr>
+            <tr>
+                <td colspan="4" style="text-align: center; color: #666; padding: 10px;">
+                    Belum ada pos anggaran yang dimasukkan oleh Bendahara.
+                </td>
+            </tr>
             @endforelse
-            <tr class="font-bold">
-                <td colspan="2" class="text-center">Jumlah</td>
-                <td class="text-right">
-                    Rp {{ number_format($totalBiaya ?? 0, 0, ',', '.') }}
+            <tr>
+                <td colspan="2" style="text-align: center; font-weight: bold;">Jumlah</td>
+                <td style="text-align: right; font-weight: bold;">
+                    Rp {{ number_format($totalBiaya, 0, ',', '.') }}
                 </td>
                 <td></td>
             </tr>
         </tbody>
     </table>
 
-    <p style="margin: 10px 0 20px 0; font-size: 10pt;">
-        <strong>Terbilang :</strong> <em>{{ $terbilang ?? '-' }}</em>
-    </p>
-
-    <!-- Tanda Tangan Bendahara & Penerima -->
-    <div style="width: 100%; margin-bottom: 25px;">
-        <div style="float: left; width: 45%; text-align: center;">
-            <p style="margin: 0;">Telah dibayarkan sejumlah</p>
-            <p class="font-bold" style="margin: 3px 0 10px 0;">Rp {{ number_format($totalBiaya ?? 0, 0, ',', '.') }}</p>
-            <p style="margin: 0;">Bendahara Pengeluaran</p>
-            <div style="height: 50px;"></div>
-            <p class="font-bold" style="text-decoration: underline; margin: 0;">Aprianto B., S.H.</p>
-            <p style="margin: 0;">NIP. 199304052012121001</p>
-        </div>
-        <div style="float: right; width: 45%; text-align: center;">
-            <p style="margin: 0;">Palu, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ date('F Y') }}</p>
-            <p style="margin: 0;">Telah menerima jumlah uang sebesar</p>
-            <p class="font-bold" style="margin: 3px 0 10px 0;">Rp {{ number_format($totalBiaya ?? 0, 0, ',', '.') }}</p>
-            <p style="margin: 0;">Yang menerima</p>
-            <div style="height: 50px;"></div>
-            <p class="font-bold" style="text-decoration: underline; margin: 0;">{{ $trip->user->name ?? 'Pegawai Pelaksana' }}</p>
-            <p style="margin: 0;">NIP. {{ $trip->user->nip ?? '-' }}</p>
-        </div>
-        <div style="clear: both;"></div>
+    <!-- Kalimat Terbilang Bahasa Indonesia Baku -->
+    <div class="terbilang-box">
+        <strong>Terbilang : </strong> {{ $terbilang }}
     </div>
 
-    <!-- Perhitungan SPD Rampung -->
-    <div style="border-top: 1px dashed #000; padding-top: 12px;">
-        <h5 class="text-center font-bold" style="margin: 0 0 8px 0;">PERHITUNGAN SPD RAMPUNG</h5>
-        <table style="width: 50%; float: left; font-size: 10pt;">
+    <!-- Tanda Tangan Bendahara & Yang Menerima -->
+    <table class="ttd-table">
+        <tr>
+            <td>
+                Telah dibayarkan sejumlah<br>
+                <strong>Rp {{ number_format($totalBiaya, 0, ',', '.') }}</strong><br><br>
+                Bendahara Pengeluaran,
+                <div class="ttd-space"></div>
+                <strong><u>{{ $bendahara->name }}{{ $bendahara->gelar ? ', '.$bendahara->gelar : '' }}</u></strong><br>
+                NIP. {{ $bendahara->nip }}
+            </td>
+            <td style="padding-left: 30px;">
+                Palu, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('MMMM Y') }}<br>
+                Telah menerima jumlah uang sebesar<br>
+                <strong>Rp {{ number_format($totalBiaya, 0, ',', '.') }}</strong><br><br>
+                Yang menerima,
+                <div class="ttd-space"></div>
+                <strong><u>{{ $penerima->name ?? 'Pelaksana Perjalanan Dinas' }}{{ !empty($penerima->gelar) ? ', '.$penerima->gelar : '' }}</u></strong><br>
+                NIP. {{ $penerima->nip ?? '-' }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- Bagian Bawah: Perhitungan SPD Rampung & Persetujuan PPK -->
+    <div class="perhitungan-rampung">
+        <div style="text-align: center; font-weight: bold; font-size: 8.5pt; margin-bottom: 8px;">
+            PERHITUNGAN SPD RAMPUNG
+        </div>
+
+        <table style="width: 100%; font-size: 8.5pt;">
             <tr>
-                <td>Ditetapkan sejumlah</td>
-                <td>: Rp</td>
-                <td class="text-right">{{ number_format($totalBiaya ?? 0, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Yang telah dibayarkan</td>
-                <td>: Rp</td>
-                <td class="text-right">{{ number_format($totalBiaya ?? 0, 0, ',', '.') }}</td>
-            </tr>
-            <tr class="font-bold">
-                <td>Sisa Kurang/ Lebih</td>
-                <td>: Rp</td>
-                <td class="text-right">-</td>
+                <td style="width: 50%; vertical-align: top;">
+                    <table style="width: 100%;">
+                        <tr>
+                            <td style="width: 45%;">Ditetapkan sejumlah</td>
+                            <td style="width: 5%;">: Rp</td>
+                            <td style="text-align: right; padding-right: 35px;">{{ number_format($totalBiaya, 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td>Yang telah dibayarkan</td>
+                            <td>: Rp</td>
+                            <td style="text-align: right; padding-right: 35px;">{{ number_format($totalBiaya, 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sisa Kurang/ Lebih</strong></td>
+                            <td>: Rp</td>
+                            <td style="text-align: right; padding-right: 35px;">-</td>
+                        </tr>
+                    </table>
+                </td>
+                <td style="width: 50%; text-align: center; vertical-align: top;">
+                    Pejabat Pembuat Komitmen,
+                    <div class="ttd-space"></div>
+                    <strong><u>{{ $ppk->name }}{{ $ppk->gelar ? ', '.$ppk->gelar : '' }}</u></strong><br>
+                    NIP. {{ $ppk->nip }}
+                </td>
             </tr>
         </table>
-        <div style="float: right; width: 45%; text-align: center;">
-            <p style="margin: 0;">Pejabat Pembuat Komitmen</p>
-            <div style="height: 50px;"></div>
-            <p class="font-bold" style="text-decoration: underline; margin: 0;">Abraham Hariyanto, S.H., M.H</p>
-            <p style="margin: 0;">NIP. 198104052005011001</p>
-        </div>
-        <div style="clear: both;"></div>
     </div>
+
 </body>
 </html>

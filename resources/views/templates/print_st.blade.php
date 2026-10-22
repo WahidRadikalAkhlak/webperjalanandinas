@@ -235,7 +235,7 @@
 
         .table-tim th, .table-tim td {
             border: 1px solid #000;
-            padding: 5px 6px;
+            padding: 6px 8px;
             vertical-align: middle;
         }
 
@@ -255,7 +255,7 @@
     <div class="no-print" style="max-width: 210mm; margin: 0 auto 15px auto; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
         <div>
             <span style="font-weight: bold; font-size: 14px; color: #1e293b;">Pratinjau Cetak Surat Tugas Resmi (2 Halaman A4)</span>
-            <p style="font-size: 11px; color: #64748b; margin: 2px 0 0 0;">Format presisi sesuai dokumen fisik resmi Kantor Wilayah Kemenkumham Sulawesi Tengah</p>
+            <p style="font-size: 11px; color: #64748b; margin: 2px 0 0 0;">Format presisi sesuai dokumen fisik resmi Kantor Wilayah Kementerian Hukum Sulawesi Tengah</p>
         </div>
         <button onclick="window.print()" style="padding: 9px 20px; background: #0284c7; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 8px;">
             <svg style="width: 16px; height: 16px; fill: currentColor;" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
@@ -298,7 +298,7 @@
                 <td class="col-colon">:</td>
                 <td style="width: 20px;">a.</td>
                 <td>
-                    Bahwa dalam rangka {{ $trip->maksud_tujuan ?? 'Kegiatan Kordinasi Pengembangan Layanan AHU Melalui Agensi Layanan Pada Pemerintah Daerah' }} Di {{ $trip->tujuan_kota ?? 'Kabupaten Tojo Una-Una' }}, dipandang perlu mengeluarkan surat tugas;
+                    Bahwa dalam rangka {{ $trip->maksud_tujuan ?? 'Kegiatan Kordinasi Layanan Hukum' }} Di {{ $trip->tujuan_kota ?? 'Kabupaten Poso' }}, dipandang perlu mengeluarkan surat tugas;
                 </td>
             </tr>
             <tr>
@@ -330,7 +330,7 @@
                 <td class="col-colon"></td>
                 <td>3.</td>
                 <td>
-                    Nota Dinas {{ $trip->bidang_tujuan ?? 'Kepala Divisi Pelayanan Hukum' }} hal Permohonan Surat Tugas.
+                    Nota Dinas {{ $trip->bidang_tujuan ?? 'Divisi Pelayanan Hukum' }} hal Permohonan Surat Tugas.
                 </td>
             </tr>
             <tr>
@@ -346,7 +346,7 @@
                 <td class="col-colon" style="padding-top: 6px;">:</td>
                 <td style="padding-top: 6px;">1.</td>
                 <td style="padding-top: 6px;">
-                    Melaksanakan {{ $trip->maksud_tujuan ?? 'Kegiatan Kordinasi' }} Di {{ $trip->tujuan_kota ?? 'Kabupaten Tojo Una-Una' }} pada tanggal {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D') }} s.d. {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y') }};
+                    Melaksanakan {{ $trip->maksud_tujuan ?? 'Kegiatan Dinas' }} Di {{ $trip->tujuan_kota ?? 'Kabupaten Poso' }} pada tanggal {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D') }} s.d. {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y') }};
                 </td>
             </tr>
             <tr>
@@ -385,16 +385,12 @@
                 <p style="margin: 0;">Palu, {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y') }}</p>
                 <p style="margin: 2px 0 0 0;">Kepala Kantor Wilayah,</p>
 
-                <!-- Segel Gembok TTE Resmi BSrE Kemenkumham Sesuai Dokumen Asli -->
+                <!-- Segel Gembok TTE Resmi BSrE Kemenkumham -->
                 <div style="position: relative; width: 56px; height: 56px; margin: 4px auto;">
                     <svg viewBox="0 0 100 100" style="width: 54px; height: 54px;" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Lengkungan Gembok Atas -->
                         <path d="M30 46 V30 C30 18, 70 18, 70 30 V46" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
-                        <!-- Badan Gembok Abu-abu Metalik -->
                         <rect x="18" y="44" width="64" height="50" rx="10" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/>
-                        <!-- Lingkaran Segel Stempel Kementerian -->
                         <circle cx="50" cy="69" r="19" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
-                        <!-- Logo Pengayoman Mini & Teks di Tengah Gembok -->
                         <g fill="#1e204d">
                             <path d="M42 62 C42 56, 58 56, 58 62 L54 62 L54 75 L46 75 L46 62 Z" />
                             <circle cx="50" cy="69" r="2.5" fill="#eab308"/>
@@ -403,7 +399,7 @@
                 </div>
 
                 <p class="signer-name">
-                    {{ $kakanwil ? $kakanwil->name : 'Hendrik Pagiling, S.H., M.H.' }}
+                    {{ $kakanwil ? $kakanwil->name . (!empty($kakanwil->gelar) ? ', ' . $kakanwil->gelar : '') : 'Hendrik Pagiling, S.H., M.H.' }}
                 </p>
                 <p style="margin: 0; font-size: 9pt; color: #333;">
                     NIP. {{ $kakanwil->nip ?? '197501011999031001' }}
@@ -445,7 +441,13 @@
             Daftar Nama Yang Melaksanakan Kegiatan {{ $trip->maksud_tujuan ?? 'Koordinasi' }}
         </div>
 
-        <!-- Tabel Rombongan Pelaksana -->
+        @php
+            // Ambil personil murni dari tabel employees berdasarkan member_ids yang dicentang Bendahara
+            $memberIds = $trip->member_ids ? json_decode($trip->member_ids, true) : [];
+            $assignedPersonnel = !empty($memberIds) ? \App\Models\Employee::whereIn('id', $memberIds)->get() : ($personilList ?? collect());
+        @endphp
+
+        <!-- Tabel Rombongan Pelaksana (HANYA PEGAWAI PILIHAN BENDAHARA) -->
         <table class="table-tim">
             <thead>
                 <tr>
@@ -456,32 +458,24 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse($trip->members as $idx => $m)
+                @forelse($assignedPersonnel as $idx => $emp)
                 <tr>
                     <td class="text-center">{{ $idx + 1 }}.</td>
                     <td>
-                        <strong>{{ $m->user->name ?? 'Pegawai' }}</strong><br>
-                        {{ $m->user->nip ?? '-' }}
+                        <strong>{{ $emp->name }}{{ !empty($emp->gelar) ? ', '.$emp->gelar : '' }}</strong><br>
+                        <span style="font-size: 8.5pt; color: #333;">NIP. {{ $emp->nip ?? '-' }}</span>
                     </td>
                     <td class="text-center">
-                        {{ $m->user->pangkat ?? 'Penata Muda' }} ({{ $m->user->golongan ?? 'III/a' }})
+                        {{ $emp->pangkat ?? 'Penata' }} ({{ $emp->golongan ?? '-' }})
                     </td>
                     <td>
-                        {{ $m->user->jabatan ?? 'Pengelola Layanan Operasional' }}
+                        {{ $emp->jabatan ?? '-' }}
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td class="text-center">1.</td>
-                    <td>
-                        <strong>{{ $trip->user->name ?? 'Pegawai' }}</strong><br>
-                        {{ $trip->user->nip ?? '-' }}
-                    </td>
-                    <td class="text-center">
-                        {{ $trip->user->pangkat ?? 'Penata Tk.I' }} ({{ $trip->user->golongan ?? 'III/d' }})
-                    </td>
-                    <td>
-                        {{ $trip->user->jabatan ?? 'Analis Hukum Muda' }}
+                    <td colspan="4" class="text-center" style="padding: 16px; color: #64748b; font-style: italic;">
+                        Belum ada personil yang dipilih oleh Bendahara.
                     </td>
                 </tr>
                 @endforelse
@@ -497,7 +491,7 @@
             <div class="ttd-kakanwil">
                 <p style="margin: 0 0 2px 0;">Kepala Kantor Wilayah,</p>
 
-                <!-- Segel Gembok TTE Resmi BSrE Kemenkumham Sesuai Dokumen Asli -->
+                <!-- Segel Gembok TTE Resmi BSrE Kemenkumham -->
                 <div style="position: relative; width: 56px; height: 56px; margin: 4px auto;">
                     <svg viewBox="0 0 100 100" style="width: 54px; height: 54px;" xmlns="http://www.w3.org/2000/svg">
                         <path d="M30 46 V30 C30 18, 70 18, 70 30 V46" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
@@ -510,8 +504,8 @@
                     </svg>
                 </div>
 
-                <p class="signer-name">
-                    {{ $kakanwil ? $kakanwil->name : 'Hendrik Pagiling, S.H., M.H.' }}
+               <p class="signer-name">
+                    {{ $kakanwil ? $kakanwil->name . (!empty($kakanwil->gelar) ? ', ' . $kakanwil->gelar : '') : 'Hendrik Pagiling, S.H., M.H.' }}
                 </p>
                 <p style="margin: 0; font-size: 9pt; color: #333;">
                     NIP. {{ $kakanwil->nip ?? '197501011999031001' }}

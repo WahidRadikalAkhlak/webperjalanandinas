@@ -7,63 +7,63 @@ use App\Http\Controllers\TripController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ApprovalController;
 
-// Rute Default / Redirect
+// Rute Default / Pengalihan Utama
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// ==========================================
-// RUTE TAMU (Hanya bisa diakses jika belum login)
-// ==========================================
+// Autentikasi Tamu (Khusus Login PPK & Bendahara)
 Route::middleware(['guest'])->group(function () {
-    // Autentikasi Login
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
-
-    // Registrasi Khusus Pegawai Baru
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Logout (Harus login terlebih dahulu)
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
-
-// ==========================================
-// RUTE APLIKASI (Khusus Pengguna Login / Auth)
-// ==========================================
+// Area Aplikasi (Wajib Login)
 Route::middleware(['auth'])->group(function () {
-    // Dashboard & Riwayat
+    // Keluar Sistem
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Dashboard & Riwayat Penugasan
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/trips', [DashboardController::class, 'index'])->name('trips.index');
 
-    // Pengajuan Perjalanan Dinas (Alur 2 Langkah) & Detail Pegawai
+    // Pengajuan Perjadin & Unggah Nota Dinas (Khusus PPK - 1 Langkah)
     Route::get('/trips/create', [TripController::class, 'create'])->name('trips.create');
     Route::post('/trips', [TripController::class, 'store'])->name('trips.store');
     Route::get('/trips/{id}', [TripController::class, 'show'])->name('trips.show');
-    Route::get('/trips/{id}/upload-docs', [TripController::class, 'uploadStep'])->name('trips.upload');
-    Route::post('/trips/{id}/upload-docs', [TripController::class, 'storeUpload'])->name('trips.upload.store');
 
-    // Persetujuan & Verifikasi Khusus Atasan
-    Route::get('/approvals', [ApprovalController::class, 'index'])->name('approvals.index');
-    Route::get('/approvals/{id}', [ApprovalController::class, 'show'])->name('approvals.show');
-    Route::post('/approvals/{id}/approve', [ApprovalController::class, 'approve'])->name('approvals.approve');
-    Route::post('/approvals/{id}/revisi', [ApprovalController::class, 'revisi'])->name('approvals.revisi');
+    // Alur SPJ Rampung Pasca-Dinas
+    Route::get('/trips/{id}/upload-spj', [TripController::class, 'uploadSpjForm'])->name('trips.upload.spj');
+    Route::post('/trips/{id}/upload-spj', [TripController::class, 'storeSpj'])->name('trips.store.spj');
 
-    // Galeri Template Dokumen SPJ Rampung
-    Route::get('/templates', [DocumentController::class, 'index'])->name('templates.index');
+    // Manajemen Pegawai Cepat (Untuk Pemilihan Personil Nota Dinas)
+    Route::post('/employees/quick-store', [DocumentController::class, 'storeEmployeeQuick'])->name('employees.quick_store');
 
-    // Input Daftar Pengeluaran Riil (DPR Tanpa Bukti Kuitansi)
-    Route::get('/trips/{id}/dpr/create', [DocumentController::class, 'createDpr'])->name('trips.dpr.create');
-    Route::post('/trips/{id}/dpr', [DocumentController::class, 'storeDpr'])->name('trips.dpr.store');
+    // Modul Verifikasi & Penetapan Pos RAB (Khusus Bendahara)
+    Route::prefix('approvals')->name('approvals.')->group(function () {
+        Route::get('/', [ApprovalController::class, 'index'])->name('index');
+        Route::get('/{id}', [ApprovalController::class, 'show'])->name('show');
+        Route::post('/{id}/store-rab', [ApprovalController::class, 'storeRabAndApprove'])->name('store.rab');
+        Route::post('/{id}/store-spj', [ApprovalController::class, 'storeSpjPostTrip'])->name('store.spj');
+    });
 
-    // Cetak Dokumen Resmi Perjadin
-    Route::get('/templates/print-st/{id?}', [DocumentController::class, 'printSuratTugas'])->name('templates.print.st');
-    Route::get('/templates/print-spd-depan/{id?}', [DocumentController::class, 'printSpdDepan'])->name('templates.print.spd.depan');
-    Route::get('/templates/print-visum/{id?}', [DocumentController::class, 'printVisum'])->name('templates.print.visum');
-    Route::get('/templates/print-kuitansi/{id?}', [DocumentController::class, 'printKuitansi'])->name('templates.print.kuitansi');
-    Route::get('/templates/print-nominatif/{id?}', [DocumentController::class, 'printNominatif'])->name('templates.print.nominatif');
-    Route::get('/templates/print-sptjm/{id?}', [DocumentController::class, 'printSptjm'])->name('templates.print.sptjm');
-    Route::get('/templates/print-rincian/{id?}', [DocumentController::class, 'printRincian'])->name('templates.print.rincian');
-    Route::get('/templates/print-dpr/{id?}', [DocumentController::class, 'printDpr'])->name('templates.print.dpr');
-    Route::get('/templates/print-laporan/{id?}', [DocumentController::class, 'printLaporan'])->name('templates.print.laporan');
+    // Galeri Template & Pencetakan Dokumen Resmi (ST, SPD, Nota Dinas, dll.)
+    Route::prefix('templates')->name('templates.')->group(function () {
+        Route::get('/', [DocumentController::class, 'index'])->name('index');
+
+        // Pembuatan & Cetak Nota Dinas Permohonan
+        Route::get('/nota-dinas/create/{id?}', [DocumentController::class, 'createNotaDinas'])->name('nota_dinas.create');
+        Route::match(['get', 'post'], '/print-nota-dinas/{id?}', [DocumentController::class, 'printNotaDinas'])->name('print.nota_dinas');
+
+        // Cetak Dokumen Resmi Perjadin (Hasil Terbitan Bendahara)
+        Route::get('/print-st/{id?}', [DocumentController::class, 'printSuratTugas'])->name('print.st');
+        Route::get('/print-spd-depan/{id?}', [DocumentController::class, 'printSpdDepan'])->name('print.spd.depan');
+        Route::get('/print-visum/{id?}', [DocumentController::class, 'printVisum'])->name('print.visum');
+        Route::get('/print-kuitansi/{id?}', [DocumentController::class, 'printKuitansi'])->name('print.kuitansi');
+        Route::get('/print-nominatif/{id?}', [DocumentController::class, 'printNominatif'])->name('print.nominatif');
+        Route::get('/print-sptjm/{id?}', [DocumentController::class, 'printSptjm'])->name('print.sptjm');
+        Route::get('/print-rincian/{id?}', [DocumentController::class, 'printRincian'])->name('print.rincian');
+        Route::get('/print-dpr/{id?}', [DocumentController::class, 'printDpr'])->name('print.dpr');
+        Route::get('/print-laporan/{id?}', [DocumentController::class, 'printLaporan'])->name('print.laporan');
+    });
 });
