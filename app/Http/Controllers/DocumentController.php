@@ -295,9 +295,10 @@ class DocumentController extends Controller
     public function createNotaDinas($id = null)
     {
         $trip = $id
-            ? Trip::with(['members.user', 'user'])->findOrFail($id)
-            : Trip::with(['members.user', 'user'])->latest()->first();
+            ? Trip::with('user')->findOrFail($id)
+            : Trip::with('user')->latest()->first();
 
+        // Ambil personil dari daftar master pegawai
         $pegawai = Employee::orderBy('name', 'asc')->get();
 
         return view('templates.create_nota_dinas', compact('trip', 'pegawai'));
@@ -307,8 +308,8 @@ class DocumentController extends Controller
     public function printNotaDinas(Request $request, $id = null)
     {
         $trip = $id
-            ? Trip::with(['members.user', 'user'])->findOrFail($id)
-            : Trip::with(['members.user', 'user'])->latest()->first();
+            ? Trip::with('user')->findOrFail($id)
+            : Trip::with('user')->latest()->first();
 
         $nomorNota            = $request->input('nomor_nota', 'W.24-UM.01.01-');
         $tanggalNota          = $request->input('tanggal_nota', '');

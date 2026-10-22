@@ -204,7 +204,7 @@
         <tr>
             <td>Tanggal</td>
             <td>:</td>
-            <td>{{ $tanggalNota }}</td>
+            <td>{{ !empty($tanggalNota) ? \Carbon\Carbon::parse($tanggalNota)->isoFormat('D MMMM Y') : \Carbon\Carbon::now()->isoFormat('D MMMM Y') }}</td>
         </tr>
     </table>
 
@@ -230,7 +230,12 @@
         <tr>
             <td class="roman-col" style="padding-top: 10px;">II.</td>
             <td style="padding-top: 10px;">
-                Berdasarkan rujukan di atas, bersama ini disampaikan bahwa {{ $jabatanPengirim }}, {{ $bidang }} akan melaksanakan {{ $kegiatan }} pada tanggal <strong>{{ $tanggalNota }}</strong>. Adapun Pegawai yang akan bertugas atas nama :
+                @php
+                    // Otomatis hapus kata "Kepala " dari awal jabatan pengirim
+                    $divisiTanpaKepala = preg_replace('/^kepala\s+/i', '', trim($jabatanPengirim));
+                @endphp
+
+                Berdasarkan rujukan di atas, bersama ini disampaikan bahwa {{ $divisiTanpaKepala }}@if(!empty($bidang)), {{ $bidang }}@endif akan melaksanakan {{ $kegiatan }} pada tanggal <strong>{{ !empty($tanggalNota) ? \Carbon\Carbon::parse($tanggalNota)->isoFormat('D MMMM Y') : \Carbon\Carbon::now()->isoFormat('D MMMM Y') }}</strong>. Adapun Pegawai yang akan bertugas atas nama :
 
                 <!-- Loop Personil (Titik Dua Rata Sempurna) -->
                 @forelse($selectedPersonil as $idx => $p)
