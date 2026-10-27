@@ -10,5 +10,19 @@ class Employee extends Model
     use HasFactory;
 
     protected $table = 'employees';
-    protected $guarded = [];
+
+    protected $fillable = [
+        'nip',
+        'name',
+        'gelar',
+        'pangkat',
+        'golongan',
+        'jabatan',
+        'unit_kerja',
+        'divisi',
+        'bidang',
+        'subbidang',
+        'bank',
+        'no_rekening'
+    ];
 }

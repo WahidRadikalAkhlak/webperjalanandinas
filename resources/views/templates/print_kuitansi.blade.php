@@ -2,98 +2,111 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Kuitansi Perjalanan Dinas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuitansi Pembayaran Lunas - {{ $pelaksana->name ?? 'Pelaksana' }}</title>
     <style>
-        @page { size: A4 portrait; margin: 20mm; }
-        body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #000; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .font-bold { font-weight: bold; }
-        .header-box { margin-bottom: 25px; }
-        .header-box p { margin: 2px 0; }
-        .table-data { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        .table-data td { padding: 4px 6px; vertical-align: top; }
-        .w-25 { width: 25%; }
-        .w-3 { width: 3%; }
-        .ttd-box { margin-top: 40px; float: right; width: 45%; text-align: center; }
-        @media print { .no-print { display: none; } }
+        @page { size: A4 portrait; margin: 15mm 20mm; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.4; color: #000; background: #fff; margin: 0; padding: 0; }
+
+        .kop-box { display: flex; align-items: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 14px; }
+        .kop-logo { width: 70px; text-align: center; }
+        .kop-logo img { width: 55px; height: auto; }
+        .kop-text { flex: 1; text-align: center; }
+        .kop-text h2 { font-size: 10.5pt; font-weight: bold; margin: 0; }
+        .kop-text h1 { font-size: 12pt; font-weight: bold; margin: 1px 0; }
+        .kop-text p { font-size: 8pt; margin: 0; }
+
+        .meta-kanan { text-align: right; font-size: 9pt; margin-bottom: 10px; }
+        .doc-title { text-align: center; font-weight: bold; font-size: 12pt; text-decoration: underline; margin-bottom: 16px; }
+
+        .table-kuitansi { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 10pt; }
+        .table-kuitansi td { padding: 4px 0; vertical-align: top; }
+
+        .terbilang-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 12px; font-style: italic; font-weight: bold; margin-bottom: 16px; }
+
+        .ttd-table { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 9.5pt; }
+        .ttd-table td { width: 50%; text-align: center; vertical-align: top; }
+        .ttd-space { height: 60px; }
+
+        @media print { .no-print { display: none !important; } }
     </style>
 </head>
 <body>
-    <div class="no-print" style="background: #f1f5f9; padding: 12px; margin-bottom: 20px; border-radius: 8px;">
-        <button onclick="window.print()" style="padding: 8px 16px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Cetak / Simpan PDF</button>
+
+    <div class="no-print" style="background: #f1f5f9; padding: 10px 16px; margin-bottom: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+        <strong style="font-size: 12px;">Kuitansi Pembayaran Lunas</strong>
+        <button onclick="window.print()" style="padding: 6px 18px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px;">Cetak / PDF</button>
     </div>
 
-    <div style="font-size: 9pt; text-align: right; margin-bottom: 20px;">
-        LAMPIRAN VI<br>
-        KEPUTUSAN MENTERI KEUANGAN NOMOR 07/KMK.02/2008 TENTANG PERJALANAN DINAS JABATAN
-    </div>
-
-    <div class="header-box">
-        <p class="font-bold">KEMENTERIAN HUKUM R.I.</p>
-        <p class="font-bold">KANTOR WILAYAH SULAWESI TENGAH</p>
-        <div style="float: right; text-align: left; width: 50%;">
-            <p>Beban MAK : 7121.BMA.001.052.0C.524111</p>
-            <p>Nomor Bukti : -</p>
-            <p>Tahun Anggaran : {{ date('Y') }}</p>
+    <div class="kop-box">
+        <div class="kop-logo"><img src="{{ asset('images/pengayoman.png') }}" alt="Logo"></div>
+        <div class="kop-text">
+            <h2>KEMENTERIAN HUKUM REPUBLIK INDONESIA</h2>
+            <h1>KANTOR WILAYAH SULAWESI TENGAH</h1>
+            <p>Jalan Dewi Sartika Nomor 23 Palu 94114 &bull; Laman: http://sulteng.kemenkumham.go.id</p>
         </div>
-        <div style="clear: both;"></div>
     </div>
 
-    <h3 class="text-center font-bold" style="letter-spacing: 2px; margin: 30px 0;">KUITANSI</h3>
+    <div class="meta-kanan">
+        Tahun Anggaran : {{ date('Y') }}<br>
+        Beban MAK : 524111 (Belanja Perjalanan Dinas Jabatan)
+    </div>
 
-    <table class="table-data">
+    <div class="doc-title">KUITANSI PEMBAYARAN LUNAS</div>
+
+    <table class="table-kuitansi">
         <tr>
-            <td class="w-25">Sudah Terima Dari</td>
-            <td class="w-3">:</td>
-            <td class="font-bold">KUASA PENGGUNA ANGGARAN KANTOR WILAYAH KEMENTERIAN HUKUM SULAWESI TENGAH</td>
+            <td style="width: 25%;">Sudah Terima Dari</td>
+            <td style="width: 3%;">:</td>
+            <td><strong>Kuasa Pengguna Anggaran / Pejabat Pembuat Komitmen Kanwil Kemenkumham Sulteng</strong></td>
         </tr>
         <tr>
             <td>Uang Sebesar</td>
             <td>:</td>
-            <td class="font-bold">Rp {{ number_format($trip->budgets->sum('estimasi_biaya') > 0 ? $trip->budgets->sum('estimasi_biaya') : 2810000, 0, ',', '.') }}</td>
+            <td><strong style="font-size: 11pt;">Rp {{ number_format($nominal, 0, ',', '.') }}</strong></td>
+        </tr>
+        <tr>
+            <td>Terbilang</td>
+            <td>:</td>
+            <td><div class="terbilang-box">{{ $terbilang }}</div></td>
         </tr>
         <tr>
             <td>Untuk Pembayaran</td>
             <td>:</td>
-            <td>
-                Pembayaran Lunas Biaya Perjalanan Dinas Ke {{ $trip->tujuan_kota ?? 'Morowali' }} Untuk Melaksanakan {{ $trip->maksud_tujuan ?? 'Penguatan Tugas Dan Fungsi Layanan' }}, selama {{ $trip->jumlah_hari ?? 3 }} hari mulai Tanggal {{ $trip->tanggal_berangkat ?? '2026-09-09' }} s.d {{ $trip->tanggal_kembali ?? '2026-09-11' }}
+            <td style="text-align: justify;">
+                Biaya pelaksanaan {{ $trip->maksud_tujuan }} di {{ $trip->tujuan_kota }} selama {{ $trip->jumlah_hari }} hari berdasarkan Surat Tugas Nomor: <strong>{{ $trip->nomor_surat }}</strong> tanggal {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y') }}.
             </td>
-        </tr>
-        <tr><td colspan="3" style="height: 15px;"></td></tr>
-        <tr>
-            <td>Berdasarkan SPD</td>
-            <td>:</td>
-            <td>Pejabat Pembuat Komitmen Kementerian Hukum Sulawesi Tengah</td>
-        </tr>
-        <tr>
-            <td>Nomor</td>
-            <td>:</td>
-            <td>{{ $trip->nomor_surat ?? 'W.24-UM.01.01-2901 TAHUN 2026' }}</td>
-        </tr>
-        <tr>
-            <td>Tanggal</td>
-            <td>:</td>
-            <td>{{ $trip->tanggal_berangkat ?? date('d F Y') }}</td>
-        </tr>
-        <tr>
-            <td>Untuk Perjalanan Dari</td>
-            <td>:</td>
-            <td>{{ $trip->asal_kota ?? 'Palu' }} Ke {{ $trip->tujuan_kota ?? 'Morowali' }}</td>
-        </tr>
-        <tr><td colspan="3" style="height: 10px;"></td></tr>
-        <tr>
-            <td class="font-bold">TERBILANG</td>
-            <td>:</td>
-            <td class="font-bold" style="font-style: italic;">Dua Juta Delapan Ratus Sepuluh Ribu Rupiah</td>
         </tr>
     </table>
 
-    <div class="ttd-box">
-        <p>Palu, {{ date('d F Y') }}<br>Yang menerima</p>
-        <div style="height: 70px;"></div>
-        <p class="font-bold" style="text-decoration: underline;">{{ $trip->user->name ?? 'Mohammad Ali' }}</p>
-        <p>NIP. {{ $trip->user->nip ?? '198601272010122001' }}</p>
-    </div>
+    <table class="ttd-table">
+        <tr>
+            <td>
+                Mengetahui / Menyetujui :<br>
+                Pejabat Pembuat Komitmen,
+                <div class="ttd-space"></div>
+                <strong><u>{{ $ppk->name }}{{ $ppk->gelar ? ', '.$ppk->gelar : '' }}</u></strong><br>
+                NIP. {{ $ppk->nip }}
+            </td>
+            <td>
+                Palu, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('MMMM Y') }}<br>
+                Yang Menerima Uang,
+                <div class="ttd-space"></div>
+                <strong><u>{{ $pelaksana->name ?? 'Pelaksana Tugas' }}{{ !empty($pelaksana->gelar) ? ', '.$pelaksana->gelar : '' }}</u></strong><br>
+                NIP. {{ $pelaksana->nip ?? '-' }}
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" style="padding-top: 25px;">
+                Lunas Dibayar :<br>
+                Bendahara Pengeluaran,
+                <div class="ttd-space" style="height: 50px;"></div>
+                <strong><u>{{ $bendahara->name }}{{ $bendahara->gelar ? ', '.$bendahara->gelar : '' }}</u></strong><br>
+                NIP. {{ $bendahara->nip }}
+            </td>
+        </tr>
+    </table>
+
 </body>
 </html>

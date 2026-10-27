@@ -67,7 +67,7 @@ class TripController extends Controller
             'moda_transportasi' => $request->moda_transportasi ?? 'Kendaraan dinas / operasional',
             'sumber_anggaran'   => 'DIPA Kanwil Kementerian Hukum Tahun ' . $tahun,
             'file_lampiran'     => json_encode([$pathNota]),
-            'member_ids'        => json_encode($request->personil_ids), // SIMPAN PERSONIL PILIHAN PPK
+            'member_ids'        => json_encode($request->personil_ids),
             'status'            => 'Menunggu Verifikasi Bendahara',
         ]);
 
@@ -88,19 +88,17 @@ class TripController extends Controller
     {
         $user = Auth::user();
 
-        // Hapus 'members.user' dari with()
         $trip = Trip::with(['user', 'budgets', 'documents'])->findOrFail($id);
 
         if ($trip->user_id !== $user->id && !in_array($user->role, ['bendahara', 'ppk', 'admin'])) {
             return redirect()->route('dashboard')->with('error', 'Anda tidak memiliki akses ke pengajuan ini.');
         }
 
-        // Ambil data personil yang ditugaskan berdasarkan member_ids
         $members = collect();
         if (!empty($trip->member_ids)) {
             $memberIds = is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true);
             if (!empty($memberIds)) {
-                $members = \App\Models\Employee::whereIn('id', $memberIds)->get();
+                $members = Employee::whereIn('id', $memberIds)->get();
             }
         }
 
@@ -119,75 +117,59 @@ class TripController extends Controller
         return view('trips.upload_spj', compact('trip'));
     }
 
-    // Simpan Berkas SPJ Pasca-Dinas
+    // Simpan Berkas SPJ Pasca-Dinas (Mendukung Multi-File & Ragam Kategori Dokumen)
     public function storeSpj(Request $request, $id)
     {
         $request->validate([
-            'file_visum'      => 'required',
-            'file_visum.*'    => 'file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file_visum.*'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_kuitansi.*' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file_rincian.*'  => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file_sptjm.*'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_laporan.*'  => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ], [
-            'file_visum.required'   => 'Wajib melampirkan scan Visum SPD.',
-            'file_visum.*.mimes'    => 'Format Visum harus PDF, JPG, atau PNG.',
-            'file_kuitansi.*.mimes' => 'Format Bukti Kuitansi harus PDF, JPG, atau PNG.',
-            'file_laporan.*.mimes'  => 'Format Laporan harus PDF, Word (.docx), JPG, atau PNG.',
+            'file_visum.*.mimes'    => 'Format Visum harus berupa PDF, JPG, atau PNG.',
+            'file_kuitansi.*.mimes' => 'Format Kuitansi/Tiket harus berupa PDF, JPG, atau PNG.',
+            'file_rincian.*.mimes'  => 'Format Rincian Biaya Riil harus berupa PDF, JPG, atau PNG.',
+            'file_sptjm.*.mimes'    => 'Format SPTJM harus berupa PDF, JPG, atau PNG.',
+            'file_laporan.*.mimes'  => 'Format Laporan harus berupa PDF, Word (.docx), JPG, atau PNG.',
         ]);
 
         $trip = Trip::findOrFail($id);
 
-        // 1. Simpan Berkas Visum
-        if ($request->hasFile('file_visum')) {
-            $files = is_array($request->file('file_visum')) ? $request->file('file_visum') : [$request->file('file_visum')];
-            foreach ($files as $file) {
-                $path = $file->store('spj_documents', 'public');
-                TripDocument::create([
-                    'trip_id'        => $trip->id,
-                    'jenis_dokumen'  => 'Surat Tugas',
-                    'nomor_dokumen'  => '[Visum Stempel] ' . $file->getClientOriginalName(),
-                    'file_path'      => $path,
-                    'tanggal_terbit' => now()->toDateString(),
-                ]);
+        $documentMappings = [
+            'file_visum'    => 'Visum SPD Terstempel',
+            'file_kuitansi' => 'Kuitansi & Bukti Riil',
+            'file_rincian'  => 'Rincian Biaya Riil (RAB)',
+            'file_sptjm'    => 'SPTJM Bermaterai',
+            'file_laporan'  => 'Laporan & Dokumentasi Kegiatan',
+        ];
+
+        foreach ($documentMappings as $field => $jenisDokumen) {
+            if ($request->hasFile($field)) {
+                $files = is_array($request->file($field)) ? $request->file($field) : [$request->file($field)];
+                foreach ($files as $file) {
+                    $path = $file->store('spj_documents', 'public');
+                    TripDocument::create([
+                        'trip_id'        => $trip->id,
+                        'jenis_dokumen'  => $jenisDokumen,
+                        'nomor_dokumen'  => '[' . $jenisDokumen . '] ' . $file->getClientOriginalName(),
+                        'file_path'      => $path,
+                        'tanggal_terbit' => now()->toDateString(),
+                    ]);
+                }
             }
         }
 
-        // 2. Simpan Bukti Kuitansi / Tiket / Scan DPR
-        if ($request->hasFile('file_kuitansi')) {
-            $files = is_array($request->file('file_kuitansi')) ? $request->file('file_kuitansi') : [$request->file('file_kuitansi')];
-            foreach ($files as $file) {
-                $path = $file->store('spj_documents', 'public');
-                TripDocument::create([
-                    'trip_id'        => $trip->id,
-                    'jenis_dokumen'  => 'Surat Tugas',
-                    'nomor_dokumen'  => '[Kuitansi/DPR] ' . $file->getClientOriginalName(),
-                    'file_path'      => $path,
-                    'tanggal_terbit' => now()->toDateString(),
-                ]);
-            }
-        }
+        $statusUpdate = ($request->has('mark_as_completed') && $request->mark_as_completed == '1')
+            ? 'Selesai'
+            : 'Menunggu Persetujuan Atasan';
 
-        // 3. Simpan Laporan Tugas / Foto
-        if ($request->hasFile('file_laporan')) {
-            $files = is_array($request->file('file_laporan')) ? $request->file('file_laporan') : [$request->file('file_laporan')];
-            foreach ($files as $file) {
-                $path = $file->store('spj_documents', 'public');
-                TripDocument::create([
-                    'trip_id'        => $trip->id,
-                    'jenis_dokumen'  => 'Surat Tugas',
-                    'nomor_dokumen'  => '[Laporan Tugas] ' . $file->getClientOriginalName(),
-                    'file_path'      => $path,
-                    'tanggal_terbit' => now()->toDateString(),
-                ]);
-            }
-        }
-
-        // 4. Update status trip
         $trip->update([
-            'status'         => 'Menunggu Persetujuan Atasan',
+            'status'         => $statusUpdate,
             'catatan_revisi' => null,
         ]);
 
         return redirect()->route('trips.show', $trip->id)
-            ->with('success', 'Seluruh berkas SPJ berhasil dikirim! Status saat ini: Menunggu Persetujuan Atasan.');
+            ->with('success', 'Seluruh berkas SPJ berhasil disimpan dan diarsipkan ke penugasan.');
     }
 }

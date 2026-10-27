@@ -2,80 +2,431 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Pelaksanaan Perjalanan Dinas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Hasil Pelaksanaan - {{ $trip->nomor_surat }}</title>
     <style>
-        @page { size: A4 portrait; margin: 20mm; }
-        body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.5; color: #000; text-align: justify; }
-        .text-center { text-align: center; }
-        .font-bold { font-weight: bold; }
-        @media print { .no-print { display: none; } }
+        @page { size: A4 portrait; margin: 18mm 20mm; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.5; color: #000; background: #fff; margin: 0; padding: 0; }
+
+        .kop-box { display: flex; align-items: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 16px; }
+        .kop-logo { width: 70px; text-align: center; }
+        .kop-logo img { width: 55px; height: auto; }
+        .kop-text { flex: 1; text-align: center; }
+        .kop-text h2 { font-size: 10pt; font-weight: bold; margin: 0; }
+        .kop-text h1 { font-size: 11.5pt; font-weight: bold; margin: 1px 0; }
+        .kop-text p { font-size: 8pt; margin: 0; }
+
+        .doc-header { text-align: center; font-weight: bold; margin-bottom: 20px; }
+        .doc-header h3 { font-size: 11pt; margin: 0; text-decoration: underline; }
+        .doc-header h4 { font-size: 10pt; margin: 3px 0; }
+
+        .section-title { font-weight: bold; margin-top: 14px; margin-bottom: 4px; }
+        .sub-section-title { font-weight: bold; margin-left: 18px; margin-top: 8px; margin-bottom: 4px; }
+
+        /* Indentasi paragraf awal menjorok ke dalam sesuai format fisik asli */
+        .isi-teks {
+            margin-left: 18px;
+            margin-bottom: 8px;
+        }
+
+        .isi-teks p {
+            text-align: justify;
+            text-indent: 12mm; /* Space awal menjorok ke dalam untuk setiap paragraf */
+            line-height: 1.5;
+            margin: 0 0 6px 0;
+        }
+
+        .isi-teks-list {
+            text-align: justify;
+            margin-left: 18px;
+            margin-bottom: 8px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .table-pelaksana { width: 95%; margin-left: 18px; border-collapse: collapse; font-size: 9pt; margin-bottom: 12px; }
+        .table-pelaksana th, .table-pelaksana td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+        .table-pelaksana th { background: #f8fafc; text-align: center; font-weight: bold; }
+
+        .ttd-pelaksana { margin-top: 25px; width: 100%; border-collapse: collapse; page-break-inside: avoid; }
+        .ttd-pelaksana td { text-align: center; width: 50%; vertical-align: top; padding: 8px; font-size: 9.5pt; }
+        .ttd-space { height: 50px; }
+
+        /* Halaman Pemisah Khusus Dokumentasi */
+        .page-break { page-break-before: always; }
+
+        /* 1 Baris 1 Foto Besar Tanpa Keterangan */
+        .grid-dokumentasi-single {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .card-foto-single {
+            border: 1px solid #000;
+            padding: 6px;
+            background: #fff;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .card-foto-single img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* PANEL EDITOR MANUAL (HANYA DITAMPILKAN DI BROWSER) */
+        .no-print {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .editor-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .editor-group label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .editor-group textarea, .editor-group input {
+            font-size: 11px;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .editor-group textarea {
+            resize: vertical;
+        }
+
+        /* Thumbnail Kelola Hapus Foto */
+        .thumb-item {
+            position: relative;
+            display: inline-block;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 3px;
+            background: #fff;
+        }
+
+        .thumb-item img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .btn-del-foto {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: transparent; }
+        }
     </style>
 </head>
 <body>
-    <div class="no-print" style="background: #f1f5f9; padding: 12px; margin-bottom: 20px; border-radius: 8px;">
-        <button onclick="window.print()" style="padding: 8px 16px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Cetak Laporan Lengkap</button>
+
+    <!-- ========================================================
+         PANEL EDITOR INPUT MANUAL & KELOLA FOTO (TIDAK TERCETAK)
+         ======================================================== -->
+    <div class="no-print">
+        <form method="POST" action="{{ route('templates.print.laporan', $trip->id) }}" enctype="multipart/form-data">
+            @csrf
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
+                <div>
+                    <strong style="font-size: 13px; color: #0f172a;">Form Editor Naskah Laporan Pelaksanaan Tugas</strong>
+                    <p style="margin: 2px 0 0 0; font-size: 11px; color: #64748b;">Sesuaikan isi Bab A–E dan kelola dokumentasi foto. Awal paragraf otomatis berindentasi sesuai tata naskah dinas.</p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="submit" style="padding: 7px 16px; background: #059669; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: bold;">
+                        Update Naskah Laporan
+                    </button>
+                    <button type="button" onclick="window.print()" style="padding: 7px 20px; background: #0284c7; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: bold;">
+                        Cetak Laporan (Print / PDF)
+                    </button>
+                </div>
+            </div>
+
+            <div class="editor-grid">
+                <!-- Kolom Kiri -->
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div class="editor-group">
+                        <label>A.1 Umum:</label>
+                        <textarea name="umum" rows="3">{{ $umum }}</textarea>
+                    </div>
+                    <div class="editor-group">
+                        <label>A.2 Maksud dan Tujuan:</label>
+                        <textarea name="maksud_tujuan" rows="3">{{ $maksudTujuan }}</textarea>
+                    </div>
+                    <div class="editor-group">
+                        <label>A.3 Dasar Hukum:</label>
+                        <textarea name="dasar_hukum" rows="3">{{ $dasarHukum }}</textarea>
+                    </div>
+                    <div class="editor-group">
+                        <label>B.1 Kegiatan Yang Dilaksanakan:</label>
+                        <textarea name="kegiatan" rows="3">{{ $kegiatan }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan -->
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div class="editor-group">
+                        <label>C. Hasil Yang Dicapai:</label>
+                        <textarea name="hasil" rows="3">{{ $hasil }}</textarea>
+                    </div>
+                    <div class="editor-group">
+                        <label>D. Simpulan:</label>
+                        <textarea name="simpulan" rows="2">{{ $simpulan }}</textarea>
+                    </div>
+                    <div class="editor-group">
+                        <label>D. Saran:</label>
+                        <textarea name="saran" rows="2">{{ $saran }}</textarea>
+                    </div>
+                    <div class="editor-group">
+                        <label>E. Penutup:</label>
+                        <textarea name="penutup" rows="2">{{ $penutup }}</textarea>
+                    </div>
+
+                    <!-- Input Tambah Foto Dokumentasi -->
+                    <div class="editor-group" style="background: #eff6ff; padding: 10px; border-radius: 8px; border: 1px dashed #3b82f6;">
+                        <label style="color: #1d4ed8;">+ Tambah Foto Dokumentasi Baru (Pilih 1 atau beberapa):</label>
+                        <input type="file" name="foto_baru[]" multiple accept=".jpg,.jpeg,.png">
+                        <span style="font-size: 10px; color: #64748b;">Format JPG/PNG. Foto akan tersusun 1 baris 1 foto besar.</span>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Bagian Pengelolaan & Penghapusan Foto yang Sudah Ada -->
+        @if($fotoDocs->count() > 0)
+        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+            <label style="font-size: 11px; font-weight: bold; color: #334155; display: block; margin-bottom: 6px;">
+                Daftar Foto Dokumentasi Saat Ini (Klik tanda silang merah &times; untuk menghapus):
+            </label>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                @foreach($fotoDocs as $f)
+                <div class="thumb-item">
+                    <img src="{{ asset('storage/' . $f->file_path) }}" alt="Foto">
+                    <form action="{{ route('templates.document.delete', $f->id) }}" method="POST" onsubmit="return confirm('Hapus foto ini dari laporan?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-del-foto" title="Hapus foto ini">&times;</button>
+                    </form>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
     </div>
 
-    <!-- Kop Surat -->
-    <div class="text-center" style="border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 20px;">
-        <p class="font-bold" style="font-size: 12pt; margin: 0;">KEMENTERIAN HUKUM REPUBLIK INDONESIA</p>
-        <p class="font-bold" style="font-size: 13pt; margin: 0;">KANTOR WILAYAH SULAWESI TENGAH</p>
-        <p style="font-size: 9pt; margin: 0;">Jalan Dewi Sartika No. 23 Kota Palu 94114 &bull; Telepon 0451 481205</p>
-        <p style="font-size: 9pt; margin: 0;">Laman: http://sulteng.kemenkumham.go.id, Pos-el: kanwilsulteng@kemenkumham.go.id</p>
+    <!-- ========================================================
+         DOKUMEN FISIK LAPORAN RESMI KANWIL
+         ======================================================== -->
+
+    <!-- Kop Naskah Resmi -->
+    <div class="kop-box">
+        <div class="kop-logo"><img src="{{ asset('images/pengayoman.png') }}" alt="Logo"></div>
+        <div class="kop-text">
+            <h2>KEMENTERIAN HUKUM REPUBLIK INDONESIA</h2>
+            <h1>KANTOR WILAYAH SULAWESI TENGAH</h1>
+            <p>Jalan Dewi Sartika Nomor 23 Palu 94114 &bull; Pos-el: kanwilsulteng@kemenkumham.go.id</p>
+        </div>
     </div>
 
-    <h4 class="text-center font-bold" style="margin: 0; text-decoration: underline;">LAPORAN</h4>
-    <p class="text-center font-bold" style="margin: 5px 0 20px 0; text-transform: uppercase;">
-        KEGIATAN {{ $trip->maksud_tujuan ?? 'KOORDINASI PENGEMBANGAN LAYANAN AHU' }}<br>
-        DI {{ $trip->tujuan_kota ?? 'KABUPATEN TOJO UNA-UNA' }}<br>
-        TAHUN ANGGARAN {{ date('Y') }}
-    </p>
+    <div class="doc-header">
+        <h3>LAPORAN HASIL PELAKSANAAN TUGAS</h3>
+        <h4>{{ strtoupper($trip->maksud_tujuan) }} DI {{ strtoupper($trip->tujuan_kota) }}</h4>
+        <div style="font-size: 9pt; font-weight: normal; margin-top: 2px;">TAHUN ANGGARAN {{ date('Y') }}</div>
+    </div>
 
-    <h5 class="font-bold" style="margin-bottom: 5px;">A. PENDAHULUAN</h5>
-    <p style="margin-top: 0;">
-        <strong>1. Umum</strong><br>
-        Pelayanan publik yang prima merupakan amanat konstitusi yang wajib diselenggarakan oleh negara untuk memenuhi kebutuhan dasar dan hak sipil setiap warga negara. Dalam sistem ketatanegaraan Indonesia, Kementerian Hukum memegang peranan vital dalam memberikan kepastian hukum melalui berbagai layanan administrasi yang terintegrasi di seluruh wilayah kerja Kantor Wilayah Sulawesi Tengah.
-    </p>
+    <!-- A. PENDAHULUAN -->
+    <div class="section-title">A. PENDAHULUAN</div>
 
-    <h5 class="font-bold" style="margin-bottom: 5px;">B. MAKSUD DAN TUJUAN</h5>
-    <p style="margin-top: 0;">
-        Maksud dilaksanakannya penugasan ini adalah untuk mengoordinasikan secara langsung tata kelola layanan administrasi hukum umum bersama pemerintah daerah setempat serta memverifikasi kesiapan operasional sarana pendukung di instansi terkait.
-    </p>
+    <div class="sub-section-title">1. Umum</div>
+    <div class="isi-teks">
+        @foreach(preg_split('/\r\n|\r|\n/', $umum) as $paragraf)
+            @if(trim($paragraf) !== '')
+                <p>{{ trim($paragraf) }}</p>
+            @endif
+        @endforeach
+    </div>
 
-    <h5 class="font-bold" style="margin-bottom: 5px;">C. PENUTUP</h5>
-    <p style="margin-top: 0;">
-        Demikian Laporan Pelaksanaan Kegiatan ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya sebagai bukti pertanggungjawaban penugasan perjalanan dinas.
-    </p>
+    <div class="sub-section-title">2. Maksud dan Tujuan</div>
+    <div class="isi-teks-list">{{ $maksudTujuan }}</div>
+
+    <div class="sub-section-title">3. Dasar Hukum</div>
+    <div class="isi-teks-list">{{ $dasarHukum }}</div>
+
+    <!-- B. KEGIATAN YANG DILAKSANAKAN -->
+    <div class="section-title">B. KEGIATAN YANG DILAKSANAKAN</div>
+
+    <div class="sub-section-title">1. Kegiatan</div>
+    <div class="isi-teks">
+        @foreach(preg_split('/\r\n|\r|\n/', $kegiatan) as $paragraf)
+            @if(trim($paragraf) !== '')
+                <p>{{ trim($paragraf) }}</p>
+            @endif
+        @endforeach
+    </div>
+
+    <div class="sub-section-title">2. Pelaksana Kegiatan</div>
+    <table class="table-pelaksana">
+        <thead>
+            <tr>
+                <th style="width: 5%;">No</th>
+                <th style="width: 35%;">Nama / NIP</th>
+                <th style="width: 25%;">Pangkat / Golongan</th>
+                <th style="width: 35%;">Jabatan</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($personilList as $idx => $p)
+            <tr>
+                <td style="text-align: center;">{{ $idx + 1 }}</td>
+                <td><strong>{{ $p->name }}{{ $p->gelar ? ', '.$p->gelar : '' }}</strong><br><span style="font-size: 8pt; color: #444;">NIP. {{ $p->nip ?? '-' }}</span></td>
+                <td>{{ $p->pangkat ?? 'Penata' }} ({{ $p->golongan ?? '-' }})</td>
+                <td>{{ $p->jabatan ?? '-' }}</td>
+            </tr>
+            @empty
+            <tr><td colspan="4" style="text-align: center;">Belum ada personil pelaksana.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <!-- C. HASIL YANG DICAPAI -->
+    <div class="section-title">C. HASIL YANG DICAPAI</div>
+    <div class="isi-teks-list">{{ $hasil }}</div>
+
+    <!-- D. SIMPULAN DAN SARAN -->
+    <div class="section-title">D. SIMPULAN DAN SARAN</div>
+    <div class="sub-section-title" style="margin-left: 18px; font-weight: bold;">1. Simpulan</div>
+    <div class="isi-teks">
+        @foreach(preg_split('/\r\n|\r|\n/', $simpulan) as $paragraf)
+            @if(trim($paragraf) !== '')
+                <p>{{ trim($paragraf) }}</p>
+            @endif
+        @endforeach
+    </div>
+
+    <div class="sub-section-title" style="margin-left: 18px; font-weight: bold; margin-top: 6px;">2. Saran</div>
+    <div class="isi-teks">
+        @foreach(preg_split('/\r\n|\r|\n/', $saran) as $paragraf)
+            @if(trim($paragraf) !== '')
+                <p>{{ trim($paragraf) }}</p>
+            @endif
+        @endforeach
+    </div>
+
+    <!-- E. PENUTUP -->
+    <div class="section-title">E. PENUTUP</div>
+    <div class="isi-teks">
+        @foreach(preg_split('/\r\n|\r|\n/', $penutup) as $paragraf)
+            @if(trim($paragraf) !== '')
+                <p>{{ trim($paragraf) }}</p>
+            @endif
+        @endforeach
+    </div>
 
     <!-- Tanda Tangan Seluruh Tim Pelaksana -->
-    <div style="margin-top: 35px; width: 100%;">
-        <div style="float: right; width: 65%;">
-            <p style="margin: 0;">Palu, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ date('F Y') }}</p>
-            <p style="margin: 0 0 15px 0;">Pelaksana,</p>
+    <table class="ttd-pelaksana">
+        <tr>
+            <td colspan="2" style="text-align: right; padding-right: 35px;">
+                Palu, {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y') }}
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" style="font-weight: bold; text-align: center; padding-bottom: 14px;">
+                TIM PELAKSANA TUGAS
+            </td>
+        </tr>
+        @php
+            $chunks = $personilList->chunk(2);
+        @endphp
+        @foreach($chunks as $chunk)
+        <tr>
+            @foreach($chunk as $p)
+            <td>
+                Pelaksana,<br>
+                <div class="ttd-space"></div>
+                <strong><u>{{ $p->name }}{{ $p->gelar ? ', '.$p->gelar : '' }}</u></strong><br>
+                NIP. {{ $p->nip ?? '-' }}
+            </td>
+            @endforeach
+            @if($chunk->count() == 1)
+            <td></td>
+            @endif
+        </tr>
+        @endforeach
+    </table>
 
-            <table style="width: 100%; font-size: 10pt;">
-                <tr>
-                    <td style="width: 50%;">1. Indra DS. Gommo<br>&nbsp;&nbsp;&nbsp;NIP. 198401272005011002</td>
-                    <td>1. ........................................</td>
-                </tr>
-                <tr><td colspan="2" style="height: 10px;"></td></tr>
-                <tr>
-                    <td>2. Rhendy<br>&nbsp;&nbsp;&nbsp;NIP. 198703142007031001</td>
-                    <td>2. ........................................</td>
-                </tr>
-                <tr><td colspan="2" style="height: 10px;"></td></tr>
-                <tr>
-                    <td>3. Adi Sucipto Perdana<br>&nbsp;&nbsp;&nbsp;NIP. 199509272017121001</td>
-                    <td>3. ........................................</td>
-                </tr>
-                <tr><td colspan="2" style="height: 10px;"></td></tr>
-                <tr>
-                    <td>4. Kevin Aditya Sadewo<br>&nbsp;&nbsp;&nbsp;NIP. 199706042025061007</td>
-                    <td>4. ........................................</td>
-                </tr>
-            </table>
-        </div>
-        <div style="clear: both;"></div>
+    <!-- ========================================================
+         HALAMAN LAMPIRAN DOKUMENTASI (1 BARIS 1 FOTO BESAR TANPA TEKS)
+         ======================================================== -->
+    <div class="page-break"></div>
+
+    <div style="text-align: center; font-size: 11pt; font-weight: bold; margin-bottom: 2px;">
+        KANTOR WILAYAH KEMENTERIAN HUKUM SULAWESI TENGAH
     </div>
+    <div style="text-align: center; font-size: 11.5pt; font-weight: bold; text-decoration: underline; margin-bottom: 4px;">
+        DOKUMENTASI FOTO KEGIATAN
+    </div>
+    <div style="text-align: center; font-size: 8.5pt; margin-bottom: 16px;">
+        Lampiran Laporan Penugasan Nomor : <strong>{{ $trip->nomor_surat }}</strong>
+    </div>
+
+    <div class="grid-dokumentasi-single">
+        @forelse($fotoDocs as $f)
+        <div class="card-foto-single">
+            <img src="{{ asset('storage/' . $f->file_path) }}" alt="Foto Dokumentasi">
+        </div>
+        @empty
+        <div class="card-foto-single" style="border: 1px dashed #94a3b8; padding: 40px; color: #64748b; font-size: 9pt;">
+            Belum ada dokumentasi foto kegiatan yang diunggah. Silakan unggah melalui form editor di atas.
+        </div>
+        @endforelse
+    </div>
+
 </body>
 </html>

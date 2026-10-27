@@ -54,6 +54,8 @@ Route::middleware(['auth'])->group(function () {
         // Pembuatan & Cetak Nota Dinas Permohonan
         Route::get('/nota-dinas/create/{id?}', [DocumentController::class, 'createNotaDinas'])->name('nota_dinas.create');
         Route::match(['get', 'post'], '/print-nota-dinas/{id?}', [DocumentController::class, 'printNotaDinas'])->name('print.nota_dinas');
+        Route::match(['get', 'post'], '/print-nominatif/{id?}', [DocumentController::class, 'printNominatif'])->name('print.nominatif');
+        Route::match(['get', 'post'], '/print-laporan/{id?}', [DocumentController::class, 'printLaporan'])->name('print.laporan');
 
         // Cetak Dokumen Resmi Perjadin (Hasil Terbitan Bendahara)
         Route::get('/print-st/{id?}', [DocumentController::class, 'printSuratTugas'])->name('print.st');
@@ -65,5 +67,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/print-rincian/{id?}', [DocumentController::class, 'printRincian'])->name('print.rincian');
         Route::get('/print-dpr/{id?}', [DocumentController::class, 'printDpr'])->name('print.dpr');
         Route::get('/print-laporan/{id?}', [DocumentController::class, 'printLaporan'])->name('print.laporan');
+        Route::get('/print-spp/{id?}', [DocumentController::class, 'printSpp'])->name('print.spp');
+        Route::get('/print-checklist-spm/{id?}', [DocumentController::class, 'printChecklistSpm'])->name('print.checklist_spm');
+
+
+
+        Route::delete('/document/{id}/delete', [DocumentController::class, 'deleteDocument'])->name('document.delete');
     });
 });

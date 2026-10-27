@@ -3,7 +3,7 @@
 <?php $__env->startSection('page_subtitle', 'Tentukan personil yang akan bertugas dan rincian kegiatan sebelum mencetak Nota Dinas'); ?>
 
 <?php $__env->startSection('content'); ?>
-<div class="max-w-5xl mx-auto space-y-6" x-data="{ openModal: false }">
+<div class="max-w-5xl mx-auto space-y-6" x-data="{ openModalPegawai: false }">
 
     <!-- KARTU PANDUAN VISUAL TATA LETAK NOTA DINAS BERDASARKAN FIELD FORMULIR -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
@@ -186,7 +186,7 @@
                         <span class="text-[11px] text-slate-400">Centang pegawai yang ditugaskan dalam Nota Dinas</span>
                     </div>
                     <!-- Tombol Buka Pop-up Tambah Pegawai -->
-                    <button type="button" @click="openModal = true" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+                    <button type="button" @click="openModalPegawai = true" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition flex items-center gap-1.5">
                         <i class="fa-solid fa-user-plus text-[11px]"></i>
                         <span>+ Tambah Pegawai Baru</span>
                     </button>
@@ -222,48 +222,115 @@
         </form>
     </div>
 
-    <!-- Modal Pop-up Tambah Pegawai Baru -->
-    <div x-show="openModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" x-cloak>
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl" @click.away="openModal = false">
+    <!-- Modal Tambah Pegawai Cepat -->
+    <div x-show="openModalPegawai" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" x-cloak>
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" @click.away="openModalPegawai = false">
             <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h4 class="font-bold text-sm text-slate-800">Tambah Data Pegawai Kanwil</h4>
-                <button type="button" @click="openModal = false" class="text-slate-400 hover:text-slate-600">
+                <h4 class="font-bold text-sm text-slate-900">Tambah Data Pegawai Kanwil</h4>
+                <button type="button" @click="openModalPegawai = false" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <form action="<?php echo e(route('employees.quick_store')); ?>" method="POST" class="space-y-3">
                 <?php echo csrf_field(); ?>
+
+                <!-- NIP & Nama -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">NIP *</label>
-                    <input type="text" name="nip" required placeholder="Contoh: 198701102006041001" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+                    <input type="text" name="nip" required placeholder="Contoh: 198701102006041001" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500">
                 </div>
+
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap (Tanpa Gelar) *</label>
-                    <input type="text" name="name" required placeholder="Contoh: Herry Kresnawan" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+                    <input type="text" name="name" required placeholder="Contoh: Herry Kresnawan" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Gelar Akademik</label>
-                    <input type="text" name="gelar" placeholder="Contoh: S.H. / S.E / M.H." class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Gelar</label>
+                        <input type="text" name="gelar" placeholder="S.H. / M.H." class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Pangkat</label>
-                        <input type="text" name="pangkat" placeholder="Contoh: Penata Tk.I" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+                        <input type="text" name="pangkat" placeholder="Penata Tk.I" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Golongan</label>
-                        <input type="text" name="golongan" placeholder="Contoh: III/d atau IX" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+                        <input type="text" name="golongan" placeholder="III/d atau IX" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
                     </div>
                 </div>
+
+                <!-- Bidang / Bagian -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan *</label>
-                    <input type="text" name="jabatan" required placeholder="Contoh: Analis Kekayaan Intelektual Ahli Muda" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bagian / Bidang *</label>
+                    <select name="bidang" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                        <option value="Bagian Umum">Bagian Umum</option>
+                        <option value="Bidang Kekayaan Intelektual">Bidang Kekayaan Intelektual</option>
+                        <option value="Bidang Administrasi Hukum Umum">Bidang Administrasi Hukum Umum</option>
+                    </select>
                 </div>
 
+                <!-- Subbagian / Subbidang -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Subbagian / Subbidang *</label>
+                    <select name="subbidang" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                        <optgroup label="Bagian Umum">
+                            <option value="Subbagian Pengelolaan Keuangan dan Barang Milik Negara (BMN)">Subbagian Pengelolaan Keuangan dan Barang Milik Negara (BMN)</option>
+                            <option value="Subbagian Kepegawaian, Tata Usaha, dan Rumah Tangga">Subbagian Kepegawaian, Tata Usaha, dan Rumah Tangga</option>
+                            <option value="Subbagian Program, Humas, dan Hubungan Antar Lembaga">Subbagian Program, Humas, dan Hubungan Antar Lembaga</option>
+                        </optgroup>
+                        <optgroup label="Divisi Pelayanan Hukum dan P3H">
+                            <option value="Subbidang Pelayanan Administrasi Hukum Umum (AHU)">Subbidang Pelayanan Administrasi Hukum Umum (AHU)</option>
+                            <option value="Subbidang Pelayanan Kekayaan Intelektual (KI)">Subbidang Pelayanan Kekayaan Intelektual (KI)</option>
+                            <option value="Subbidang Fasilitasi Pembentukan Produk Hukum Daerah (Perancang)">Subbidang Fasilitasi Pembentukan Produk Hukum Daerah (Perancang)</option>
+                            <option value="Subbidang Penyuluhan Hukum, Bantuan Hukum, dan JDIH">Subbidang Penyuluhan Hukum, Bantuan Hukum, dan JDIH</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- Pilihan Jabatan -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan *</label>
+                    <select name="jabatan" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                        <optgroup label="Jabatan Struktural (Pimpinan Tinggi Pratama & Administrator)">
+                            <option value="Kepala Kantor Wilayah (Kakanwil)">Kepala Kantor Wilayah (Kakanwil)</option>
+                            <option value="Kepala Divisi Administrasi">Kepala Divisi Administrasi</option>
+                            <option value="Kepala Divisi Pelayanan Hukum dan HAM">Kepala Divisi Pelayanan Hukum dan HAM</option>
+                            <option value="Kepala Bagian Umum">Kepala Bagian Umum</option>
+                            <option value="Kepala Bidang Pelayanan Hukum">Kepala Bidang Pelayanan Hukum</option>
+                            <option value="Kepala Bidang Pembentukan Hukum">Kepala Bidang Pembentukan Hukum</option>
+                            <option value="Kepala Subbagian / Kepala Subbidang (Kasubbag / Kasubbid)">Kepala Subbagian / Kepala Subbidang (Kasubbag / Kasubbid)</option>
+                        </optgroup>
+                        <optgroup label="Jabatan Fungsional Tertentu (JFT)">
+                            <option value="Perancang Peraturan Perundang-undangan">Perancang Peraturan Perundang-undangan</option>
+                            <option value="Analis Hukum">Analis Hukum Muda</option>
+                            <option value="Penyuluh Hukum">Penyuluh Hukum</option>
+                            <option value="Pembina Bantuan Hukum">Pembina Bantuan Hukum</option>
+                            <option value="Pranata Komputer">Pranata Komputer</option>
+                            <option value="Analis Kepegawaian (SDM Aparatur)">Analis Kepegawaian (SDM Aparatur)</option>
+                            <option value="Pranata Humas">Pranata Humas</option>
+                            <option value="Pengelola Pengadaan Barang/Jasa">Pengelola Pengadaan Barang/Jasa</option>
+                            <option value="Arsiparis">Arsiparis</option>
+                            <option value="Bendahara">Bendahara</option>
+                            <option value="Auditor">Auditor</option>
+                        </optgroup>
+                        <optgroup label="Jabatan Pelaksana / Administrasi Umum">
+                            <option value="Pengadministrasi Umum">Pengadministrasi Umum</option>
+                            <option value="Petugas Layanan / Front Office">Petugas Layanan / Front Office</option>
+                            <option value="Pengolah Data dan Informasi">Pengolah Data dan Informasi</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <!-- Footer Modal -->
                 <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                    <button type="button" @click="openModal = false" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg">Batal</button>
-                    <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg">Simpan Pegawai</button>
+                    <button type="button" @click="openModalPegawai = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-xs transition">
+                        Simpan Pegawai
+                    </button>
                 </div>
             </form>
         </div>

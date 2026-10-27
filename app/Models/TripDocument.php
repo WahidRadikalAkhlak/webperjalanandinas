@@ -14,7 +14,7 @@ class TripDocument extends Model
     // Matikan timestamps otomatis jika tabel tidak memiliki created_at dan updated_at
     public $timestamps = false;
 
-    // Daftarkan kolom yang diizinkan untuk mass-assignment
+    // Kolom yang diizinkan untuk mass-assignment
     protected $fillable = [
         'trip_id',
         'jenis_dokumen',
@@ -23,6 +23,9 @@ class TripDocument extends Model
         'tanggal_terbit',
     ];
 
+    /**
+     * Relasi ke model Trip
+     */
     public function trip()
     {
         return $this->belongsTo(Trip::class, 'trip_id');

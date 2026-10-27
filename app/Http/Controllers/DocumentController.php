@@ -7,13 +7,14 @@ use App\Models\Trip;
 use App\Models\TripBudget;
 use App\Models\Employee;
 use App\Models\User;
+use App\Models\TripDocument;
+use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
     // 1. Halaman Galeri Dokumen
     public function index()
     {
-        // Ambil daftar perjadin yang sudah disetujui (ACC) lengkap dengan pos anggarannya
         $approvedTrips = Trip::with('budgets')->whereIn('status', [
             'Disetujui Bendahara',
             'Berlangsung',
@@ -24,7 +25,7 @@ class DocumentController extends Controller
         return view('templates.index', compact('approvedTrips'));
     }
 
-    // 2. Cetak Surat Tugas Gabungan (Hanya memuat personil yang ditugaskan)
+    // 2. Cetak Surat Tugas Gabungan
     public function printSuratTugas($id = null)
     {
         $trip = $id
@@ -39,7 +40,6 @@ class DocumentController extends Controller
             }
         }
 
-        // Data Kakanwil Lengkap
         $kakanwil = User::where('jabatan', 'like', '%Kepala Kantor Wilayah%')->first()
             ?? (object)[
                 'name'     => 'Hendrik Pagiling',
@@ -51,7 +51,7 @@ class DocumentController extends Controller
         return view('templates.print_st', compact('trip', 'personilList', 'kakanwil'));
     }
 
-    // 3. Cetak SPD Depan (1 Pegawai 1 SPD Terpisah)
+    // 3. Cetak SPD Depan
     public function printSpdDepan(Request $request, $id = null)
     {
         $trip = $id
@@ -75,7 +75,7 @@ class DocumentController extends Controller
         return view('templates.print_spd_depan', compact('trip', 'employee', 'ppk'));
     }
 
-    // 4. Cetak SPD Visum / Belakang (1 Pegawai 1 Visum Terpisah)
+    // 4. Cetak SPD Visum / Belakang
     public function printVisum(Request $request, $id = null)
     {
         $trip = $id
@@ -105,45 +105,119 @@ class DocumentController extends Controller
         return view('templates.print_visum', compact('trip', 'employee', 'ppk', 'kakanwil'));
     }
 
-    // 5. Cetak Kuitansi Pembayaran
-    public function printKuitansi($id = null)
+    // 5. Cetak Kuitansi Pembayaran Lunas
+    public function printKuitansi(Request $request, $id = null)
     {
         $trip = $id
             ? Trip::with(['budgets', 'user'])->findOrFail($id)
             : Trip::with(['budgets', 'user'])->latest()->first();
 
-        return view('templates.print_kuitansi', compact('trip'));
+        $employeeId = $request->input('employee_id');
+        $pelaksana = null;
+        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
+
+        if ($employeeId) {
+            $pelaksana = Employee::find($employeeId);
+        } elseif (!empty($memberIds)) {
+            $pelaksana = Employee::find($memberIds[0]);
+        }
+
+        $nominal = $trip->budgets->sum('estimasi_biaya');
+        $terbilang = $this->terbilangRupiah($nominal);
+
+        $bendahara = User::where('role', 'bendahara')->first()
+            ?? (object)['name' => 'Apriantor R.', 'gelar' => 'S.H.', 'nip' => '199304092012121001'];
+        $ppk = User::where('role', 'ppk')->first()
+            ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
+
+        return view('templates.print_kuitansi', compact('trip', 'nominal', 'terbilang', 'pelaksana', 'bendahara', 'ppk'));
     }
 
-    // 6. Cetak Daftar Nominatif
-    public function printNominatif($id = null)
+    // 6. Cetak Daftar Nominatif Perjadin
+    public function printNominatif(Request $request, $id = null)
     {
         $trip = $id
-            ? Trip::with(['members.user', 'budgets', 'user'])->findOrFail($id)
-            : Trip::with(['members.user', 'budgets', 'user'])->latest()->first();
+            ? Trip::with(['budgets', 'user'])->findOrFail($id)
+            : Trip::with(['budgets', 'user'])->latest()->first();
 
-        return view('templates.print_nominatif', compact('trip'));
+        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
+        $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
+
+        $transportBudget = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'transportasi');
+        $hotelBudget     = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'penginapan');
+        $harianBudget    = $trip->budgets->first(fn($b) => in_array(strtolower(trim($b->kategori)), ['uang harian', 'uang_harian', 'harian']));
+        $lainnyaBudget   = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'lainnya');
+
+        $transport = $transportBudget->estimasi_biaya ?? 0;
+        $hotel     = $hotelBudget->estimasi_biaya ?? 0;
+        $harian    = $harianBudget->estimasi_biaya ?? 0;
+        $lainnya   = $lainnyaBudget->estimasi_biaya ?? 0;
+        $totalPerOrang = $transport + $hotel + $harian + $lainnya;
+
+        $totalPersonil = count($personilList) > 0 ? count($personilList) : 1;
+        $grandTotal = $totalPerOrang * $totalPersonil;
+
+        $inputBank = $request->input('bank', []);
+        $inputNamaRek = $request->input('nama_rekening', []);
+        $inputNoRek = $request->input('no_rekening', []);
+
+        $ppk = User::where('role', 'ppk')->first()
+            ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
+        $bendahara = User::where('role', 'bendahara')->first()
+            ?? (object)['name' => 'Apriantor R.', 'gelar' => 'S.H.', 'nip' => '199304092012121001'];
+
+        return view('templates.print_nominatif', compact(
+            'trip',
+            'personilList',
+            'transport',
+            'hotel',
+            'harian',
+            'lainnya',
+            'totalPerOrang',
+            'grandTotal',
+            'inputBank',
+            'inputNamaRek',
+            'inputNoRek',
+            'ppk',
+            'bendahara'
+        ));
     }
 
     // 7. Cetak SPTJM
-    public function printSptjm($id = null)
+    public function printSptjm(Request $request, $id = null)
     {
         $trip = $id
             ? Trip::with(['budgets', 'user'])->findOrFail($id)
             : Trip::with(['budgets', 'user'])->latest()->first();
 
-        return view('templates.print_sptjm', compact('trip'));
+        $totalBiaya = $trip->budgets->sum('estimasi_biaya');
+
+        $angkaHari = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh"];
+        $durasiHari = (int) ($trip->jumlah_hari ?: 1);
+        $terbilangHari = $angkaHari[$durasiHari] ?? (string)$durasiHari;
+
+        $employeeId = $request->input('employee_id');
+        $pelaksana = null;
+        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
+
+        if ($employeeId) {
+            $pelaksana = Employee::find($employeeId);
+        } elseif (!empty($memberIds)) {
+            $pelaksana = Employee::find($memberIds[0]);
+        }
+
+        return view('templates.print_sptjm', compact('trip', 'totalBiaya', 'terbilangHari', 'pelaksana'));
     }
 
-    // 8. Cetak Rincian Biaya & SPD Rampung (RAB Hasil Input Bendahara)
-    public function printRincian($id = null)
+    // 8. Cetak Rincian Biaya & SPD Rampung
+    public function printRincian(Request $request, $id = null)
     {
         $trip = $id
             ? Trip::with(['budgets', 'user'])->findOrFail($id)
             : Trip::with(['budgets', 'user'])->whereIn('status', ['Disetujui Bendahara', 'Berlangsung', 'Selesai'])->latest()->first();
 
         if (!$trip) {
-            return redirect()->route('templates.index')->with('error', 'Belum ada perjalanan dinas yang disetujui untuk dicetak RAB-nya.');
+            return redirect()->route('templates.index')->with('error', 'Belum ada perjalanan dinas.');
         }
 
         $budgets = $trip->budgets;
@@ -154,12 +228,14 @@ class DocumentController extends Controller
         $ppk = User::where('role', 'ppk')->first()
             ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
 
+        $employeeId = $request->input('employee_id');
         $penerima = null;
-        if (!empty($trip->member_ids)) {
-            $memberIds = is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true);
-            if (!empty($memberIds)) {
-                $penerima = Employee::find($memberIds[0]);
-            }
+        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
+
+        if ($employeeId) {
+            $penerima = Employee::find($employeeId);
+        } elseif (!empty($memberIds)) {
+            $penerima = Employee::find($memberIds[0]);
         }
 
         $terbilang = $this->terbilangRupiah($totalBiaya);
@@ -223,13 +299,8 @@ class DocumentController extends Controller
     {
         $trip = $id
             ? Trip::with(['user', 'budgets'])->findOrFail($id)
-            : Trip::with(['user', 'budgets'])->whereIn('status', ['Disetujui Bendahara', 'Berlangsung', 'Selesai'])->latest()->first();
+            : Trip::with(['user', 'budgets'])->latest()->first();
 
-        if (!$trip) {
-            return redirect()->route('templates.index')->with('error', 'Belum ada perjalanan dinas yang disetujui.');
-        }
-
-        // 1. Ambil Pegawai Pelaksana (Yang Menandatangani Pernyataan di Sisi Kanan)
         $employeeId = $request->input('employee_id');
         $pelaksana = null;
         $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
@@ -240,13 +311,9 @@ class DocumentController extends Controller
             $pelaksana = Employee::find($memberIds[0]);
         }
 
-        // PPK Resmi (Abraham Haryanto)
         $ppk = User::where('role', 'ppk')->first() ?? $trip->user;
 
-        // 2. Filter Pos Anggaran yang Dikeluarkan DPR-nya
-        // Jika ada filter checkbox yang dikirimkan, gunakan filter tersebut. Jika pertama kali buka, default centang Uang Harian & Lainnya/Representasi
         $selectedPos = $request->input('pos', null);
-
         $posBudgets = [];
         $totalDpr = 0;
 
@@ -257,7 +324,6 @@ class DocumentController extends Controller
                 if ($selectedPos !== null) {
                     $isChecked = in_array((string)$b->id, (array)$selectedPos);
                 } else {
-                    // Default pos tanpa kuitansi: Uang Harian & Lainnya
                     $isChecked = in_array(strtolower($b->kategori), ['uang harian', 'lainnya']);
                 }
 
@@ -275,30 +341,77 @@ class DocumentController extends Controller
             }
         }
 
-        // Terbilang
-        $terbilang = $this->terbilangRupiah($totalDpr);
-
-        return view('templates.print_dpr', compact('trip', 'posBudgets', 'totalDpr', 'pelaksana', 'ppk', 'terbilang'));
+        return view('templates.print_dpr', compact('trip', 'posBudgets', 'totalDpr', 'pelaksana', 'ppk'));
     }
 
-    // 12. Cetak Laporan Kegiatan
-    public function printLaporan($id = null)
+    // 12. Cetak Laporan Hasil Pelaksanaan (Dukungan Input Manual Bab A-E & Unggah Foto)
+    public function printLaporan(Request $request, $id = null)
     {
         $trip = $id
-            ? Trip::with(['members.user', 'user'])->findOrFail($id)
-            : Trip::with(['members.user', 'user'])->latest()->first();
+            ? Trip::with(['budgets', 'user', 'documents'])->findOrFail($id)
+            : Trip::with(['budgets', 'user', 'documents'])->latest()->first();
 
-        return view('templates.print_laporan', compact('trip'));
+        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
+        $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
+
+        $umum = $request->input('umum', 'Pelayanan publik yang prima merupakan amanat konstitusi yang wajib diselenggarakan oleh negara untuk memenuhi kebutuhan dasar dan hak sipil setiap warga negara. Dalam mewujudkan tata kelola kepemerintahan yang berintegritas dan profesional, Kantor Wilayah Kementerian Hukum Sulawesi Tengah senantiasa melaksanakan fungsi pembinaan, pengawasan, dan koordinasi teknis di seluruh wilayah kabupaten/kota se-Sulawesi Tengah.');
+
+        $maksudTujuan = $request->input('maksud_tujuan', "1. Melaksanakan " . strtolower($trip->maksud_tujuan) . " pada unit kerja dan instansi terkait di " . $trip->tujuan_kota . ";\n2. Melakukan koordinasi teknis, sinkronisasi data, serta pengendalian substantif pelayanan hukum;\n3. Menghimpun inventarisasi permasalahan dan memberikan asistensi penyelesaian kendala di lapangan.");
+
+        $dasarHukum = $request->input('dasar_hukum', "a. Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;\nb. Peraturan Menteri Hukum Republik Indonesia Nomor 2 Tahun 2024 Tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum;\nc. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sulawesi Tengah TA " . date('Y') . ";\nd. Surat Tugas Kepala Kantor Wilayah Kementerian Hukum Sulawesi Tengah Nomor: " . $trip->nomor_surat . ".");
+
+        $kegiatan = $request->input('kegiatan', "Kegiatan penugasan dilaksanakan di " . $trip->tujuan_kota . " selama " . $trip->jumlah_hari . " (" . $trip->jumlah_hari . ") hari kalender terhitung mulai tanggal " . (\Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM Y')) . " sampai dengan " . (\Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y')) . ". Metode penugasan dilakukan melalui rapat koordinasi teknis, audiensi tatap muka, dan verifikasi lapangan.");
+
+        $hasil = $request->input('hasil', "1. Telah terlaksananya koordinasi langsung dengan satuan kerja dan instansi daerah tujuan perihal pelaksanaan tugas teknis;\n2. Tercapainya sinkronisasi pemahaman regulasi perundang-undangan serta penyampaian target capaian kinerja;\n3. Teridentifikasinya data faktual lapangan serta tersusunnya rekomendasi tindak lanjut bagi pemenuhan data dukung satuan kerja.");
+
+        $simpulan = $request->input('simpulan', 'Seluruh rangkaian pelaksanaan perjalanan dinas telah berlangsung dengan aman, tertib, dan lancar sesuai jadwal serta target kinerja yang telah ditetapkan dalam surat penugasan.');
+        $saran = $request->input('saran', 'Diharapkan hasil koordinasi dan pembinaan teknis ini dapat terus ditindaklanjuti melalui komunikasi berkala serta pelaporan terpadu sistem informasi.');
+
+        $penutup = $request->input('penutup', 'Demikian laporan hasil pelaksanaan tugas perjalanan dinas ini kami susun dan sampaikan dengan sebenarnya sebagai bentuk pertanggungjawaban kedinasan dan bahan perumusan kebijakan lebih lanjut.');
+
+        // Simpan foto dokumentasi di DocumentController.php
+            if ($request->hasFile('foto_baru')) {
+            foreach ($request->file('foto_baru') as $foto) {
+        $path = $foto->store('spj_documents', 'public');
+        TripDocument::create([
+            'trip_id'        => $trip->id,
+            'jenis_dokumen'  => 'Lainnya', // Gunakan 'Lainnya' agar sesuai tipe ENUM tabel
+            'nomor_dokumen'  => '[Foto Laporan] ' . $foto->getClientOriginalName(),
+            'file_path'      => $path,
+            'tanggal_terbit' => now()->toDateString(),
+        ]);
+    }
+    $trip->load('documents');
+}
+
+        $fotoDocs = $trip->documents->filter(function($doc) {
+            return str_contains(strtolower($doc->jenis_dokumen), 'dokumentasi')
+                || str_contains(strtolower($doc->nomor_dokumen), 'foto')
+                || preg_match('/\.(jpg|jpeg|png)$/i', $doc->file_path);
+        });
+
+        return view('templates.print_laporan', compact(
+            'trip',
+            'personilList',
+            'fotoDocs',
+            'umum',
+            'maksudTujuan',
+            'dasarHukum',
+            'kegiatan',
+            'hasil',
+            'simpulan',
+            'saran',
+            'penutup'
+        ));
     }
 
-    // 13. Form Persiapan Nota Dinas (Mengambil dari tabel Employee)
+    // 13. Form Persiapan Nota Dinas
     public function createNotaDinas($id = null)
     {
         $trip = $id
             ? Trip::with('user')->findOrFail($id)
             : Trip::with('user')->latest()->first();
 
-        // Ambil personil dari daftar master pegawai
         $pegawai = Employee::orderBy('name', 'asc')->get();
 
         return view('templates.create_nota_dinas', compact('trip', 'pegawai'));
@@ -352,11 +465,13 @@ class DocumentController extends Controller
     public function storeEmployeeQuick(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'nip'      => 'required|string|max:30|unique:employees,nip',
-            'jabatan'  => 'required|string|max:255',
-            'golongan' => 'nullable|string|max:20',
-            'pangkat'  => 'nullable|string|max:50',
+            'name'       => 'required|string|max:255',
+            'nip'        => 'required|string|max:30|unique:employees,nip',
+            'jabatan'    => 'required|string|max:255',
+            'bidang'     => 'required|string|max:255',
+            'subbidang'  => 'required|string|max:255',
+            'golongan'   => 'nullable|string|max:20',
+            'pangkat'    => 'nullable|string|max:50',
         ]);
 
         Employee::create([
@@ -366,10 +481,55 @@ class DocumentController extends Controller
             'pangkat'    => $request->pangkat,
             'golongan'   => $request->golongan,
             'jabatan'    => $request->jabatan,
-            'unit_kerja' => $request->unit_kerja ?? 'Kanwil Kementerian Hukum Sulteng',
+            'unit_kerja' => 'Kantor Wilayah Kementerian Hukum Sulawesi Tengah',
+            'divisi'     => 'Pelayanan Hukum dan P3H',
+            'bidang'     => $request->bidang,
+            'subbidang'  => $request->subbidang,
+            'bank'       => 'Bank Syariah Indonesia',
+            'no_rekening'=> '7128204819',
         ]);
 
-        return back()->with('success', 'Pegawai baru berhasil ditambahkan ke daftar personil.');
+        return back()->with('success', 'Pegawai baru berhasil ditambahkan ke pangkalan data Kanwil.');
+    }
+
+    // 16. Cetak SPP
+    public function printSpp($id = null)
+    {
+        $trip = $id
+            ? Trip::with(['budgets', 'user'])->findOrFail($id)
+            : Trip::with(['budgets', 'user'])->latest()->first();
+
+        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
+        $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
+        $totalPersonil = count($personilList) > 0 ? count($personilList) : 1;
+
+        $biayaPerOrang = $trip->budgets->sum('estimasi_biaya');
+        $grandTotalTrip = $biayaPerOrang * $totalPersonil;
+
+        $ppk = User::where('role', 'ppk')->first()
+            ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
+
+        return view('templates.print_spp', compact('trip', 'personilList', 'totalPersonil', 'biayaPerOrang', 'grandTotalTrip', 'ppk'));
+    }
+
+    // 17. Cetak Blanko Check List Pengajuan SPM
+    public function printChecklistSpm()
+    {
+        return view('templates.print_checklist_spm');
+    }
+
+    public function deleteDocument($id)
+    {
+        $doc = TripDocument::findOrFail($id);
+
+        // Hapus berkas fisik dari storage jika ada
+        if ($doc->file_path && Storage::disk('public')->exists($doc->file_path)) {
+            Storage::disk('public')->delete($doc->file_path);
+        }
+
+        $doc->delete();
+
+        return back()->with('success', 'Foto dokumentasi berhasil dihapus.');
     }
 
     // Helper Konversi Terbilang Angka Rupiah Tunggal & Baku
