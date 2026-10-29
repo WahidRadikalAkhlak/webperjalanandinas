@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'SIM-PERJADIN') - Kanwil Kementerian Hukum Sulteng</title>
 
+    <!-- Favicon Logo Resmi -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logoperjadin.png') }}">
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -21,20 +24,20 @@
     <!-- SIDEBAR UTAMA -->
     <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 border-r border-slate-800 select-none">
 
-        <!-- Logo Branding Kanwil -->
-        <div class="h-16 flex items-center px-5 gap-3 border-b border-slate-800 bg-slate-950">
-            <div class="w-9 h-9 rounded-xl bg-sky-600 flex items-center justify-center text-white font-bold text-base shadow-md shadow-sky-600/30 shrink-0">
-                <i class="fa-solid fa-plane-departure text-sm"></i>
+        <!-- Header Branding & Logo Resmi -->
+        <div class="flex items-center gap-3 px-4 py-4 border-b border-slate-800/80 bg-slate-950/40">
+            <div class="w-11 h-11 rounded-xl bg-white/10 p-1 flex items-center justify-center border border-white/10 shadow-sm shrink-0">
+                <img src="{{ asset('images/logoperjadin.png') }}" alt="Logo SIM-PERJADIN" class="w-full h-full object-contain drop-shadow">
             </div>
             <div class="overflow-hidden">
-                <span class="font-extrabold text-white tracking-wider text-sm block leading-none">SIM-PERJADIN</span>
-                <span class="text-[10px] text-slate-400 block tracking-wider uppercase font-medium mt-1">Kemenkum Sulteng</span>
+                <h1 class="text-sm font-black tracking-wider text-white leading-tight">SIM-PERJADIN</h1>
+                <p class="text-[9.5px] font-bold text-amber-400 tracking-tight uppercase truncate">Kanwil Kemenkum Sulteng</p>
             </div>
         </div>
 
         <!-- Profil Singkat Pengguna (PPK / Bendahara) -->
         <div class="p-4 border-b border-slate-800/80 bg-slate-900/50 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700/80 flex items-center justify-center font-bold text-sky-400 text-sm shrink-0 shadow-inner">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-700 border border-slate-600/50 flex items-center justify-center font-bold text-sky-400 text-sm shrink-0 shadow-inner">
                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
             </div>
             <div class="overflow-hidden">
@@ -55,7 +58,7 @@
                 </a>
             </div>
 
-            <!-- Grup Menu: Pengelolaan Berkas Sesuai Peran -->
+            <!-- Grup Menu: Pelaksanaan Perjadin -->
             <div class="space-y-1">
                 <span class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Pelaksanaan Perjadin</span>
 
@@ -76,7 +79,7 @@
                 @endif
             </div>
 
-            <!-- Grup Menu: Berkas & Template -->
+            <!-- Grup Menu: Dokumentasi & Template -->
             <div class="space-y-1">
                 <span class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Dokumentasi</span>
                 <a href="{{ route('templates.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('templates.*') ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-800/70' }} transition">
@@ -104,9 +107,14 @@
 
         <!-- Topbar Header -->
         <header class="h-16 bg-white border-b border-slate-200 px-8 flex justify-between items-center flex-shrink-0 z-10 shadow-xs">
-            <div>
-                <h2 class="text-base font-bold text-slate-900 leading-tight">@yield('page_title', 'Dashboard')</h2>
-                <p class="text-xs text-slate-500">@yield('page_subtitle', 'Sistem Administrasi Perjalanan Dinas Terpadu')</p>
+            <div class="flex items-center gap-3">
+                <div class="sm:hidden w-8 h-8 rounded-lg bg-slate-900 p-1 flex items-center justify-center">
+                    <img src="{{ asset('images/logoperjadin.png') }}" alt="Logo" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 leading-tight">@yield('page_title', 'Dashboard')</h2>
+                    <p class="text-xs text-slate-500">@yield('page_subtitle', 'Sistem Administrasi Perjalanan Dinas Terpadu')</p>
+                </div>
             </div>
 
             <div class="flex items-center gap-3">

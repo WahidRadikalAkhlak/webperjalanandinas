@@ -1,166 +1,276 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
-@section('page_title', 'Dashboard Utama')
-@section('page_subtitle', 'Ringkasan tugas dinas dan statistik penugasan penatausahaan')
+@section('title', 'Dashboard Monitoring')
+@section('page_title', 'Dashboard Monitoring & Penatausahaan')
+@section('page_subtitle', 'Ringkasan operasional perjalanan dinas Kanwil Kementerian Hukum Sulawesi Tengah')
 
 @section('content')
-<div class="space-y-6 max-w-7xl">
+<div class="space-y-6 max-w-7xl mx-auto">
 
-    <!-- Banner Profil -->
-    <div class="bg-gradient-to-r from-sky-800 to-indigo-900 rounded-2xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h3 class="text-lg font-bold">Halo, {{ Auth::user()->name }}{{ Auth::user()->gelar ? ', ' . Auth::user()->gelar : '' }}!</h3>
-            <p class="text-xs text-sky-200 mt-1">
-                NIP: {{ Auth::user()->nip }} &bull; Gol: {{ Auth::user()->golongan ?? '-' }} &bull; Jabatan: {{ Auth::user()->jabatan ?? '-' }}
-            </p>
-        </div>
+    <!-- 1. BANNER SAMBUTAN UTAMA DENGAN AKSEN LOGO KANWIL -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 p-7 text-white shadow-xl border border-slate-700/50">
+        <!-- Logo Dekoratif Transparan -->
+        <img src="{{ asset('images/logoperjadin.png') }}" alt="Logo Background"
+             class="absolute -right-6 -bottom-10 w-64 h-64 object-contain opacity-15 pointer-events-none transform -rotate-12">
 
-        <div>
-            @if(Auth::user()->role === 'ppk')
-            <a href="{{ route('trips.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-sky-900 font-bold rounded-xl text-xs hover:bg-sky-50 shadow-sm transition">
-                <i class="fa-solid fa-plus"></i>
-                <span>Ajukan Perjadin Baru</span>
-            </a>
-            @elseif(Auth::user()->role === 'bendahara')
-            <a href="{{ route('approvals.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-xs shadow-sm transition">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
-                <span>Buka Daftar Ajuan Perjadin</span>
-            </a>
-            @endif
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs text-amber-300 font-semibold">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Sistem Informasi Manajemen Perjalanan Dinas TA {{ date('Y') }}</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">
+                    Selamat Datang, {{ Auth::user()->name }}{{ Auth::user()->gelar ? ', '.Auth::user()->gelar : '' }}!
+                </h2>
+                <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                    NIP. {{ Auth::user()->nip ?? '-' }} &bull;
+                    <span class="text-amber-400 font-bold uppercase">{{ Auth::user()->role === 'ppk' ? 'PPK / Kepegawaian' : 'Bendahara Pengeluaran' }}</span> &bull;
+                    Kantor Wilayah Kementerian Hukum Sulawesi Tengah
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                @if(Auth::user()->role === 'ppk')
+                <a href="{{ route('trips.create') }}" class="px-5 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Ajukan Perjadin Baru</span>
+                </a>
+                @endif
+                <a href="{{ route('templates.index') }}" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>Template Dokumen</span>
+                </a>
+            </div>
         </div>
     </div>
 
-    <!-- Statistik Dinamis -->
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base">
-                <i class="fa-solid fa-list-check"></i>
+    <!-- 2. KARTU STATISTIK PEMANTAUAN PROGRES PERJADIN -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Ajuan -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between hover:shadow-md transition">
+            <div class="space-y-1">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Total Pengajuan</span>
+                <span class="text-2xl font-black text-slate-800">{{ $trips->count() }}</span>
+                <span class="text-[10px] text-slate-500 block">Seluruh riwayat penugasan</span>
             </div>
-            <div>
-                <span class="text-[11px] text-slate-500 font-medium block">Total Pengajuan</span>
-                <h4 class="text-lg font-bold text-slate-800">{{ count($trips) }}</h4>
-            </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base">
-                <i class="fa-solid fa-calendar-check"></i>
-            </div>
-            <div>
-                <span class="text-[11px] text-slate-500 font-medium block">Akan Datang</span>
-                <h4 class="text-lg font-bold text-slate-800">{{ $trips->filter(fn($x) => $x->dynamic_status === 'Akan Datang')->count() }}</h4>
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center text-lg shadow-inner">
+                <i class="fa-solid fa-folder-open"></i>
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">
+        <!-- Belum Terlaksana / Akan Datang -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between hover:shadow-md transition">
+            <div class="space-y-1">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Belum Terlaksana</span>
+                <span class="text-2xl font-black text-purple-700">{{ $trips->filter(fn($t) => $t->dynamic_status === 'Akan Datang' || $t->status === 'Menunggu Verifikasi Bendahara')->count() }}</span>
+                <span class="text-[10px] text-purple-600/80 block">Menunggu jadwal / verifikasi</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center text-lg shadow-inner">
+                <i class="fa-solid fa-calendar-day"></i>
+            </div>
+        </div>
+
+        <!-- Sedang Bertugas -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between hover:shadow-md transition">
+            <div class="space-y-1">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Sedang Bertugas</span>
+                <span class="text-2xl font-black text-amber-600">{{ $trips->filter(fn($t) => $t->dynamic_status === 'Sedang Berlangsung')->count() }}</span>
+                <div class="flex items-center gap-1.5 text-[10px] text-amber-600 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                    <span>Aktif di Lapangan</span>
+                </div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center text-lg shadow-inner">
                 <i class="fa-solid fa-person-walking-luggage"></i>
             </div>
-            <div>
-                <span class="text-[11px] text-slate-500 font-medium block">Sedang Berlangsung</span>
-                <h4 class="text-lg font-bold text-slate-800">{{ $trips->filter(fn($x) => $x->dynamic_status === 'Sedang Berlangsung')->count() }}</h4>
-            </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">
-                <i class="fa-solid fa-circle-check"></i>
+        <!-- Berkas Lengkap / SPJ Selesai -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between hover:shadow-md transition">
+            <div class="space-y-1">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Berkas Lengkap (Selesai)</span>
+                <span class="text-2xl font-black text-emerald-600">{{ $trips->filter(fn($t) => $t->status === 'Selesai')->count() }}</span>
+                <span class="text-[10px] text-emerald-600/90 block">SPJ Rampung tuntas</span>
             </div>
-            <div>
-                <span class="text-[11px] text-slate-500 font-medium block">Selesai / Perlu SPJ</span>
-                <h4 class="text-lg font-bold text-slate-800">{{ $trips->filter(fn($x) => str_contains($x->dynamic_status, 'Selesai') || $x->dynamic_status === 'Perlu SPJ Pasca-Dinas')->count() }}</h4>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center text-lg shadow-inner">
+                <i class="fa-solid fa-circle-check"></i>
             </div>
         </div>
     </div>
 
-    <!-- Tabel Aktivitas Perjalanan Dinas -->
+    <!-- 3. AKSES CEPAT TEMPLATE & DOKUMEN PERTANGGUNGJAWABAN -->
+    <div class="bg-gradient-to-b from-white to-slate-50 rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-amber-500"></i> Akses Cepat Naskah & Dokumen Perjadin
+            </h4>
+            <a href="{{ route('templates.index') }}" class="text-[11px] font-bold text-sky-600 hover:text-sky-700">Lihat Semua Dokumen &rarr;</a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <a href="{{ route('templates.index') }}" class="p-3 bg-white rounded-xl border border-slate-200 hover:border-amber-300 hover:shadow-xs transition flex items-center gap-2.5">
+                <i class="fa-solid fa-table-list text-amber-600 text-sm"></i>
+                <div>
+                    <strong class="block text-slate-800 font-bold">Daftar Nominatif</strong>
+                    <span class="text-[10px] text-slate-400">18 Kolom Rekening</span>
+                </div>
+            </a>
+            <a href="{{ route('templates.print.checklist_spm') }}" target="_blank" class="p-3 bg-white rounded-xl border border-slate-200 hover:border-purple-300 hover:shadow-xs transition flex items-center gap-2.5">
+                <i class="fa-solid fa-list-check text-purple-600 text-sm"></i>
+                <div>
+                    <strong class="block text-slate-800 font-bold">Check List SPM</strong>
+                    <span class="text-[10px] text-slate-400">Lembar kendali verifikasi</span>
+                </div>
+            </a>
+            <a href="{{ route('templates.index') }}" class="p-3 bg-white rounded-xl border border-slate-200 hover:border-emerald-300 hover:shadow-xs transition flex items-center gap-2.5">
+                <i class="fa-solid fa-money-check-dollar text-emerald-600 text-sm"></i>
+                <div>
+                    <strong class="block text-slate-800 font-bold">Kuitansi Lunas</strong>
+                    <span class="text-[10px] text-slate-400">MAK & Terbilang</span>
+                </div>
+            </a>
+            <a href="{{ route('templates.index') }}" class="p-3 bg-white rounded-xl border border-slate-200 hover:border-teal-300 hover:shadow-xs transition flex items-center gap-2.5">
+                <i class="fa-solid fa-square-poll-horizontal text-teal-600 text-sm"></i>
+                <div>
+                    <strong class="block text-slate-800 font-bold">Laporan Bab A–E</strong>
+                    <span class="text-[10px] text-slate-400">Naskah dinas & foto GPS</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4. TABEL MONITORING STATUS PERJALANAN DINAS & KELENGKAPAN BERKAS -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h4 class="font-bold text-slate-800 text-sm">Aktivitas Perjalanan Dinas Terkini</h4>
-                <p class="text-xs text-slate-400">Sinkron langsung dari database SIM-PERJADIN</p>
+                <h3 class="font-bold text-sm text-slate-800">Monitoring Pelaksanaan & Kelengkapan Berkas SPJ</h3>
+                <p class="text-xs text-slate-500">Pantau progres keberangkatan, status penugasan, dan kelengkapan dokumen SPJ rampung</p>
             </div>
+
+            <!-- TAUTAN INI HANYA MUNCUL KHUSUS ROLE BENDAHARA -->
             @if(Auth::user()->role === 'bendahara')
-            <a href="{{ route('approvals.index') }}" class="text-xs text-sky-600 font-semibold hover:underline">
+            <a href="{{ route('approvals.index') }}" class="text-xs font-bold text-sky-600 hover:text-sky-700 transition">
                 Kelola Seluruh Ajuan di Menu Keuangan &rarr;
             </a>
             @endif
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
+            <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100">
-                        <th class="px-6 py-3.5">Nomor Surat</th>
-                        <th class="px-6 py-3.5">Maksud / Agenda</th>
-                        <th class="px-6 py-3.5">Tujuan</th>
-                        <th class="px-6 py-3.5">Tanggal</th>
-                        <th class="px-6 py-3.5 text-center">Status Jadwal</th>
-                        <th class="px-6 py-3.5 text-center">Aksi</th>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
+                        <th class="py-3 px-4">Nomor Surat</th>
+                        <th class="py-3 px-4">Maksud / Agenda Penugasan</th>
+                        <th class="py-3 px-4">Kota Tujuan</th>
+                        <th class="py-3 px-4">Jadwal Dinas</th>
+                        <th class="py-3 px-4 text-center">Status Pelaksanaan</th>
+                        <th class="py-3 px-4 text-center">Kelengkapan SPJ</th>
+                        <th class="py-3 px-4 text-center">Aksi / Dokumen</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($trips as $t)
                     <tr class="hover:bg-slate-50/80 transition">
-                        <td class="px-6 py-4 font-bold text-slate-800 whitespace-nowrap">{{ $t->nomor_surat }}</td>
-                        <td class="px-6 py-4 text-slate-700 max-w-xs truncate">{{ $t->maksud_tujuan }}</td>
-                        <td class="px-6 py-4 text-slate-600">{{ $t->tujuan_kota }}</td>
-                        <td class="px-6 py-4 text-slate-500 whitespace-nowrap">{{ $t->tanggal_berangkat }} s/d {{ $t->tanggal_kembali }}</td>
-                        <td class="px-6 py-4 text-center whitespace-nowrap">
-                            @if($t->dynamic_status === 'Akan Datang')
-                                <span class="px-2.5 py-1 rounded-full font-bold bg-purple-100 text-purple-800">
-                                    <i class="fa-solid fa-calendar-day mr-1"></i>Akan Datang
+                        <!-- Nomor Surat -->
+                        <td class="py-3 px-4 font-bold text-slate-800 whitespace-nowrap">
+                            <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200 font-mono text-[11px]">
+                                {{ $t->nomor_surat }}
+                            </span>
+                        </td>
+
+                        <!-- Maksud / Agenda -->
+                        <td class="py-3 px-4 font-medium text-slate-800 max-w-xs truncate" title="{{ $t->maksud_tujuan }}">
+                            {{ $t->maksud_tujuan }}
+                        </td>
+
+                        <!-- Kota Tujuan -->
+                        <td class="py-3 px-4 text-slate-600 whitespace-nowrap">
+                            <i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>
+                            <strong>{{ $t->tujuan_kota }}</strong>
+                        </td>
+
+                        <!-- Jadwal Dinas -->
+                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">
+                            {{ $t->tanggal_berangkat }} s/d {{ $t->tanggal_kembali }}
+                            <span class="block text-[10px] text-slate-400 font-semibold">({{ $t->jumlah_hari }} Hari)</span>
+                        </td>
+
+                        <!-- Status Pelaksanaan Jadwal -->
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            @if($t->status === 'Menunggu Verifikasi Bendahara')
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                    <i class="fa-solid fa-clock-rotate-left mr-1"></i>Baru Diajukan
                                 </span>
                             @elseif($t->dynamic_status === 'Sedang Berlangsung')
-                                <span class="px-2.5 py-1 rounded-full font-bold bg-sky-100 text-sky-800">
-                                    <i class="fa-solid fa-person-walking-luggage mr-1"></i>Sedang Berlangsung
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>
+                                    Sedang Bertugas
                                 </span>
-                            @elseif($t->dynamic_status === 'Perlu SPJ Pasca-Dinas')
-                                <span class="px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-800">
-                                    <i class="fa-solid fa-file-circle-exclamation mr-1"></i>Perlu SPJ Rampung
-                                </span>
-                            @elseif(str_contains($t->dynamic_status, 'Selesai'))
-                                <span class="px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">
-                                    <i class="fa-solid fa-circle-check mr-1"></i>Selesai (Rampung)
+                            @elseif($t->dynamic_status === 'Akan Datang')
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                    <i class="fa-solid fa-calendar-day mr-1"></i>Belum Terlaksana
                                 </span>
                             @else
-                                <span class="px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-700">
-                                    Menunggu Verifikasi
+                                <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                                    <i class="fa-solid fa-check mr-1"></i>Dinas Selesai
                                 </span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 text-center whitespace-nowrap">
-                            <div class="flex items-center justify-center gap-1.5">
+
+                        <!-- Status Kelengkapan Berkas SPJ -->
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            @if($t->status === 'Selesai')
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                    Berkas Lengkap
+                                </span>
+                            @elseif($t->dynamic_status === 'Perlu SPJ Pasca-Dinas' || $t->status === 'Berlangsung')
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                    <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                                    Perlu Berkas SPJ
+                                </span>
+                            @else
+                                <span class="text-slate-400 text-[11px] font-semibold italic">
+                                    Pra-Perjadin
+                                </span>
+                            @endif
+                        </td>
+
+                        <!-- Aksi Sesuai Hak Akses Role -->
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
                                 @if(Auth::user()->role === 'bendahara')
-                                    <a href="{{ route('approvals.show', $t->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] shadow-2xs transition">
-                                        <i class="fa-solid fa-folder-open"></i>
+                                    <!-- Tombol Khusus Bendahara: Kelola & Input RAB/SPJ -->
+                                    <a href="{{ route('approvals.show', $t->id) }}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] transition shadow-2xs flex items-center gap-1">
+                                        <i class="fa-solid fa-sliders"></i>
                                         <span>Kelola & SPJ</span>
                                     </a>
                                 @else
-                                    <a href="{{ route('trips.show', $t->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg text-[11px] shadow-2xs transition">
+                                    <!-- Tombol Khusus PPK / Kepegawaian: Pantau Rincian Saja -->
+                                    <a href="{{ route('trips.show', $t->id) }}" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold text-[11px] transition shadow-2xs flex items-center gap-1">
                                         <i class="fa-solid fa-eye"></i>
-                                        <span>Rincian</span>
+                                        <span>Detail</span>
                                     </a>
                                 @endif
 
-                                @if(!in_array($t->status, ['Menunggu Verifikasi Bendahara', 'Menunggu', 'Draft']))
-                                <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px] transition">
-                                    <i class="fa-solid fa-print"></i>
-                                    <span>ST</span>
+                                <!-- Tombol Cetak Surat Tugas Resmi -->
+                                <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition border border-slate-300" title="Cetak Surat Tugas">
+                                    <i class="fa-solid fa-print"></i> ST
                                 </a>
-                                @endif
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada riwayat tugas dinas.</td>
+                        <td colspan="7" class="py-8 text-center text-slate-400">
+                            <i class="fa-solid fa-plane-slash text-3xl mb-2 text-slate-300 block"></i>
+                            Belum ada agenda perjalanan dinas yang tercatat.
+                        </td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
+
 </div>
 @endsection
