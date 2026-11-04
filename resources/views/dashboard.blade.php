@@ -17,7 +17,7 @@
             <div class="space-y-2 max-w-2xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs text-amber-300 font-semibold">
                     <i class="fa-solid fa-shield-halved"></i>
-                    <span>Sistem Informasi Manajemen Perjalanan Dinas TA {{ date('Y') }}</span>
+                    <span>Sistem Informasi Manajemen Perjalanan Dinas TA {{ $trips->first() ? \Carbon\Carbon::parse($trips->first()->tanggal_berangkat)->format('Y') : date('Y') }}</span>
                 </div>
                 <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">
                     Selamat Datang, {{ Auth::user()->name }}{{ Auth::user()->gelar ? ', '.Auth::user()->gelar : '' }}!
@@ -58,7 +58,7 @@
             </div>
         </div>
 
-        <!-- Belum Terlaksana / Akan Datang -->
+        <!-- Belum Terlaksana / Baru Diajukan -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between hover:shadow-md transition">
             <div class="space-y-1">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Belum Terlaksana</span>
@@ -146,7 +146,7 @@
                 <p class="text-xs text-slate-500">Pantau progres keberangkatan, status penugasan, dan kelengkapan dokumen SPJ rampung</p>
             </div>
 
-            <!-- TAUTAN INI HANYA MUNCUL KHUSUS ROLE BENDAHARA -->
+            <!-- TAUTAN KHUSUS BENDAHARA PENGELUARAN -->
             @if(Auth::user()->role === 'bendahara')
             <a href="{{ route('approvals.index') }}" class="text-xs font-bold text-sky-600 hover:text-sky-700 transition">
                 Kelola Seluruh Ajuan di Menu Keuangan &rarr;
@@ -239,20 +239,20 @@
                         <td class="py-3 px-4 text-center whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5">
                                 @if(Auth::user()->role === 'bendahara')
-                                    <!-- Tombol Khusus Bendahara: Kelola & Input RAB/SPJ -->
+                                    <!-- Aksi Khusus Bendahara: Kelola Anggaran & SPJ -->
                                     <a href="{{ route('approvals.show', $t->id) }}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] transition shadow-2xs flex items-center gap-1">
                                         <i class="fa-solid fa-sliders"></i>
                                         <span>Kelola & SPJ</span>
                                     </a>
                                 @else
-                                    <!-- Tombol Khusus PPK / Kepegawaian: Pantau Rincian Saja -->
+                                    <!-- Aksi Khusus PPK / Kepegawaian: Detail Ringkasan -->
                                     <a href="{{ route('trips.show', $t->id) }}" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold text-[11px] transition shadow-2xs flex items-center gap-1">
                                         <i class="fa-solid fa-eye"></i>
                                         <span>Detail</span>
                                     </a>
                                 @endif
 
-                                <!-- Tombol Cetak Surat Tugas Resmi -->
+                                <!-- Tombol Cetak Surat Tugas -->
                                 <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition border border-slate-300" title="Cetak Surat Tugas">
                                     <i class="fa-solid fa-print"></i> ST
                                 </a>
