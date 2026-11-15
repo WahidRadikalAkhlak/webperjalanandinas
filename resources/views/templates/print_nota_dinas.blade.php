@@ -82,15 +82,11 @@
             font-weight: normal;
         }
 
-        .rujukan-ol {
-            margin: 2px 0 0 0;
-            padding-left: 20px;
-            list-style-type: lower-alpha;
-        }
-
-        .rujukan-ol li {
-            margin-bottom: 2px;
-            line-height: 1.3;
+        .rujukan-text {
+            margin: 3px 0 0 0;
+            line-height: 1.4;
+            white-space: pre-line;
+            text-align: justify;
         }
 
         /* Tabel Rincian Pegawai Bertugas Rata Titik Dua (:) */
@@ -210,21 +206,13 @@
 
     <div class="divider"></div>
 
-    <!-- Isi Dokumen Bagian I (Rujukan) & Bagian II (Penugasan) -->
+    <!-- Isi Dokumen Bagian I (Rujukan Dinamis) & Bagian II (Penugasan) -->
     <table class="content-table">
         <tr>
             <td class="roman-col">I.</td>
             <td>
-                Rujukan
-                <ol class="rujukan-ol">
-                    <li>Undang-Undang Nomor 31 Tahun 2000 Tentang Desain Industri;</li>
-                    <li>Undang-Undang Nomor 28 Tahun 2014 Tentang Hak Cipta;</li>
-                    <li>Undang-Undang Nomor 20 Tahun 2016 Tentang Merek;</li>
-                    <li>Undang-Undang Nomor 13 Tahun 2016 Tentang Paten;</li>
-                    <li>Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;</li>
-                    <li>Peraturan Menteri Hukum Republik Indonesia Nomor 2 Tahun 2024 Tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum;</li>
-                    <li>Daftar Isian Pelaksanaan Anggaran (DIPA) Tahun Anggaran {{ date('Y') }}.</li>
-                </ol>
+                <div>Rujukan :</div>
+                <div class="rujukan-text">{{ $rujukan }}</div>
             </td>
         </tr>
         <tr>

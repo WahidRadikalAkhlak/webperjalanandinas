@@ -369,20 +369,20 @@ class DocumentController extends Controller
 
         $penutup = $request->input('penutup', 'Demikian laporan hasil pelaksanaan tugas perjalanan dinas ini kami susun dan sampaikan dengan sebenarnya sebagai bentuk pertanggungjawaban kedinasan dan bahan perumusan kebijakan lebih lanjut.');
 
-        // Simpan foto dokumentasi di DocumentController.php
-            if ($request->hasFile('foto_baru')) {
+        // Simpan foto dokumentasi
+        if ($request->hasFile('foto_baru')) {
             foreach ($request->file('foto_baru') as $foto) {
-        $path = $foto->store('spj_documents', 'public');
-        TripDocument::create([
-            'trip_id'        => $trip->id,
-            'jenis_dokumen'  => 'Lainnya', // Gunakan 'Lainnya' agar sesuai tipe ENUM tabel
-            'nomor_dokumen'  => '[Foto Laporan] ' . $foto->getClientOriginalName(),
-            'file_path'      => $path,
-            'tanggal_terbit' => now()->toDateString(),
-        ]);
-    }
-    $trip->load('documents');
-}
+                $path = $foto->store('spj_documents', 'public');
+                TripDocument::create([
+                    'trip_id'        => $trip->id,
+                    'jenis_dokumen'  => 'Lainnya',
+                    'nomor_dokumen'  => '[Foto Laporan] ' . $foto->getClientOriginalName(),
+                    'file_path'      => $path,
+                    'tanggal_terbit' => now()->toDateString(),
+                ]);
+            }
+            $trip->load('documents');
+        }
 
         $fotoDocs = $trip->documents->filter(function($doc) {
             return str_contains(strtolower($doc->jenis_dokumen), 'dokumentasi')
@@ -417,7 +417,7 @@ class DocumentController extends Controller
         return view('templates.create_nota_dinas', compact('trip', 'pegawai'));
     }
 
-    // 14. Cetak Dokumen Nota Dinas
+    // 14. Cetak Dokumen Nota Dinas (Mendukung Rujukan Dinamis)
     public function printNotaDinas(Request $request, $id = null)
     {
         $trip = $id
@@ -430,6 +430,7 @@ class DocumentController extends Controller
         $pejabatPenandatangan = $request->input('pejabat_penandatangan', '');
         $jabatanPengirim      = $request->input('jabatan_pengirim', '');
         $bidang               = $request->input('bidang', '');
+        $rujukan              = $request->input('rujukan', "a. Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;\nb. Daftar Isian Pelaksanaan Anggaran (DIPA) Tahun Anggaran " . date('Y') . ".");
 
         $selectedPersonil = [];
         if ($request->has('personil_ids') && is_array($request->personil_ids)) {
@@ -454,6 +455,7 @@ class DocumentController extends Controller
             'nomorNota',
             'tanggalNota',
             'kegiatan',
+            'rujukan',
             'selectedPersonil',
             'pejabatPenandatangan',
             'jabatanPengirim',
@@ -485,8 +487,6 @@ class DocumentController extends Controller
             'divisi'     => 'Pelayanan Hukum dan P3H',
             'bidang'     => $request->bidang,
             'subbidang'  => $request->subbidang,
-            'bank'       => 'Bank Syariah Indonesia',
-            'no_rekening'=> '7128204819',
         ]);
 
         return back()->with('success', 'Pegawai baru berhasil ditambahkan ke pangkalan data Kanwil.');
@@ -518,11 +518,11 @@ class DocumentController extends Controller
         return view('templates.print_checklist_spm');
     }
 
+    // 18. Hapus Dokumen / Foto Dokumentasi
     public function deleteDocument($id)
     {
         $doc = TripDocument::findOrFail($id);
 
-        // Hapus berkas fisik dari storage jika ada
         if ($doc->file_path && Storage::disk('public')->exists($doc->file_path)) {
             Storage::disk('public')->delete($doc->file_path);
         }

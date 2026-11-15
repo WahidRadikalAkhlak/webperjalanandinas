@@ -26,7 +26,7 @@
         <div class="border-2 border-slate-300 rounded-xl bg-slate-50 p-6 font-serif text-[10.5px] text-slate-900 space-y-3 shadow-inner">
             <!-- Kop Instansi -->
             <div class="text-center font-bold uppercase text-[10px] border-b-2 border-slate-800 pb-2 leading-tight">
-                KEMENTERIAN HUKUM DAN HAK ASASI MANUSIA R.I.<br>
+                KEMENTERIAN HUKUM REPUBLIK INDONESIA<br>
                 KANTOR WILAYAH SULAWESI TENGAH
             </div>
 
@@ -69,7 +69,7 @@
 
             <!-- Narasi Isi Paragraf I & II -->
             <div class="space-y-2 leading-relaxed text-justify pt-1">
-                <p>I. Rujukan : DIPA Kantor Wilayah Kementerian Hukum Sulawesi Tengah TA 2026.</p>
+                <p>I. Rujukan : <span class="px-1.5 py-0.5 rounded bg-cyan-100 border border-cyan-400 text-cyan-900 font-bold font-sans text-[9.5px]">[Rujukan Dasar Hukum & DIPA Sesuai Bidang]</span></p>
                 <p>
                     II. Berdasarkan rujukan di atas, bersama ini disampaikan bahwa
                     <span class="px-2 py-0.5 rounded bg-teal-100 border border-teal-400 text-teal-900 font-bold font-sans text-[9.5px] inline-block my-0.5">
@@ -150,14 +150,14 @@
                         <span class="w-4 h-4 rounded-full bg-purple-100 text-purple-800 text-[10px] flex items-center justify-center font-bold">3</span>
                         <span>Dari (Jabatan Pengirim) *</span>
                     </label>
-                    <input type="text" name="jabatan_pengirim" required placeholder="Contoh: Kepala Divisi Pelayanan Hukum" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <input type="text" name="jabatan_pengirim" required placeholder="Contoh: Kepala Bagian Tata Usaha dan Umum" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-teal-100 text-teal-800 text-[10px] flex items-center justify-center font-bold">4</span>
                         <span>Bidang / Subbidang Pelaksana *</span>
                     </label>
-                    <input type="text" name="bidang" required placeholder="Contoh: Bidang Pelayanan Hukum" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <input type="text" name="bidang" required placeholder="Contoh: Subbagian Kepegawaian" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
@@ -166,6 +166,35 @@
                     </label>
                     <input type="text" name="pejabat_penandatangan" required placeholder="Nama Pejabat Penandatangan" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
                 </div>
+            </div>
+
+            <!-- Rujukan Nota Dinas (Bisa Pilih Template Bidang atau Edit Manual) -->
+            <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-cyan-100 text-cyan-800 text-[10px] flex items-center justify-center font-bold">R</span>
+                        <span>I. Rujukan Dasar Hukum / Anggaran (Klik tombol untuk ganti format per bidang) *</span>
+                    </label>
+                    <div class="flex flex-wrap gap-1.5 text-[10px]">
+                        <button type="button" onclick="setRujukan('umum')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg border border-slate-300 transition">
+                            Bag. Umum / TU
+                        </button>
+                        <button type="button" onclick="setRujukan('ki')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-lg border border-amber-200 transition">
+                            Bid. Kekayaan Intelektual
+                        </button>
+                        <button type="button" onclick="setRujukan('ahu')" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold rounded-lg border border-sky-200 transition">
+                            Bid. AHU
+                        </button>
+                        <button type="button" onclick="setRujukan('p3h')" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-lg border border-emerald-200 transition">
+                            Divisi P3H
+                        </button>
+                    </div>
+                </div>
+                <textarea id="input_rujukan" name="rujukan" rows="5" required class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none leading-relaxed font-mono">a. Peraturan Pemerintah Nomor 11 Tahun 2017 tentang Manajemen Pegawai Negeri Sipil;
+b. Peraturan Menteri Keuangan tentang Standar Biaya Masukan Tahun Anggaran {{ date('Y') }};
+c. Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;
+d. Peraturan Menteri Hukum Republik Indonesia Nomor 2 Tahun 2024 Tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum;
+e. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sulawesi Tengah Tahun Anggaran {{ date('Y') }}.</textarea>
             </div>
 
             <!-- 5: Uraian Kegiatan -->
@@ -338,6 +367,25 @@
     </div>
 
 </div>
+
+<!-- Script Preset Rujukan per Bidang -->
+<script>
+function setRujukan(tipe) {
+    const tahun = "{{ date('Y') }}";
+    const box = document.getElementById('input_rujukan');
+
+    const templates = {
+        umum: `a. Peraturan Pemerintah Nomor 11 Tahun 2017 tentang Manajemen Pegawai Negeri Sipil;\nb. Peraturan Menteri Keuangan tentang Standar Biaya Masukan Tahun Anggaran ${tahun};\nc. Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;\nd. Peraturan Menteri Hukum Republik Indonesia Nomor 2 Tahun 2024 Tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum;\ne. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sulawesi Tengah Tahun Anggaran ${tahun}.`,
+        ki: `a. Undang-Undang Nomor 31 Tahun 2000 Tentang Desain Industri;\nb. Undang-Undang Nomor 28 Tahun 2014 Tentang Hak Cipta;\nc. Undang-Undang Nomor 20 Tahun 2016 Tentang Merek dan Indikasi Geografis;\nd. Undang-Undang Nomor 13 Tahun 2016 Tentang Paten;\ne. Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;\nf. Peraturan Menteri Hukum Republik Indonesia Nomor 2 Tahun 2024 Tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum;\ng. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sulawesi Tengah Tahun Anggaran ${tahun}.`,
+        ahu: `a. Undang-Undang Nomor 40 Tahun 2007 Tentang Perseroan Terbatas;\nb. Undang-Undang Nomor 2 Tahun 2014 Tentang Jabatan Notaris;\nc. Undang-Undang Nomor 12 Tahun 2006 Tentang Kewarganegaraan Republik Indonesia;\nd. Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;\ne. Peraturan Menteri Hukum Republik Indonesia Nomor 2 Tahun 2024 Tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum;\nf. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sulawesi Tengah Tahun Anggaran ${tahun}.`,
+        p3h: `a. Undang-Undang Nomor 12 Tahun 2011 Tentang Pembentukan Peraturan Perundang-undangan;\nb. Undang-Undang Nomor 16 Tahun 2011 Tentang Bantuan Hukum;\nc. Peraturan Menteri Hukum Republik Indonesia Nomor 1 Tahun 2024 Tentang Organisasi dan Tata Kerja Kementerian Hukum;\nd. Peraturan Menteri Hukum Republik Indonesia Nomor 2 Tahun 2024 Tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum;\ne. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sulawesi Tengah Tahun Anggaran ${tahun}.`
+    };
+
+    if (templates[tipe]) {
+        box.value = templates[tipe];
+    }
+}
+</script>
 
 <!-- AlpineJS CDN untuk Modal -->
 <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>

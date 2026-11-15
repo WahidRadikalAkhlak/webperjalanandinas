@@ -7,10 +7,10 @@ use App\Http\Controllers\TripController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ApprovalController;
 
-// Rute Default / Pengalihan Utama
+// Halaman Utama (Landing Page / Beranda Sebelum Login)
 Route::get('/', function () {
-    return redirect()->route('login');
-});
+    return view('welcome');
+})->name('home');
 
 // Autentikasi Tamu (Khusus Login PPK & Bendahara)
 Route::middleware(['guest'])->group(function () {
