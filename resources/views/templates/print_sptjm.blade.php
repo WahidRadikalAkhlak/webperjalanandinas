@@ -26,6 +26,14 @@
             padding: 0;
         }
 
+        /* Pemisah halaman jika mencetak semua peserta sekaligus */
+        .page-sheet {
+            page-break-after: always;
+        }
+        .page-sheet:last-child {
+            page-break-after: auto;
+        }
+
         /* Kop Surat Resmi dengan Logo Pengayoman */
         .kop-container {
             display: flex;
@@ -151,88 +159,140 @@
 </head>
 <body>
 
-    <!-- Tombol Cetak / PDF (Tidak Ikut Tercetak) -->
-    <div class="no-print" style="background: #f1f5f9; padding: 10px 16px; margin-bottom: 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #cbd5e1; font-size: 12px;">
-        <span><strong>Pratinjau Surat Pernyataan Tanggung Jawab Mutlak (SPTJM)</strong></span>
-        <button onclick="window.print()" style="padding: 7px 20px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
-            Cetak / Simpan PDF
-        </button>
-    </div>
+    @php
+        $daftarPelaksana = isset($personilList) && count($personilList) > 0
+            ? $personilList
+            : collect([$pelaksana]);
 
-    <!-- Kop Surat Resmi Logo Pengayoman -->
-    <div class="kop-container">
-        <div class="kop-logo">
-            <img src="{{ asset('images/pengayoman.png') }}" alt="Logo Pengayoman">
+        $selectedId = request('employee_id', $pelaksana->id ?? ($daftarPelaksana->first()->id ?? 'all'));
+        $tampilkanSemua = ($selectedId === 'all');
+    @endphp
+
+    <!-- Panel Kontrol & Pemilih Nama Pelaksana (Tidak Ikut Tercetak) -->
+    <div class="no-print" style="background: #f1f5f9; padding: 12px 16px; margin-bottom: 20px; border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #cbd5e1; font-size: 12px;">
+        <div>
+            <strong style="font-size: 13px; color: #0f172a;">Pratinjau Surat Pernyataan Tanggung Jawab Mutlak (SPTJM)</strong>
+            <div style="color: #64748b; font-size: 11px; margin-top: 2px;">
+                Nomor Surat: <strong>{{ $trip->nomor_surat ?? '-' }}</strong> ({{ $daftarPelaksana->count() }} Pelaksana)
+            </div>
         </div>
-        <div class="kop-text">
-            <h2>KEMENTERIAN HUKUM RI</h2>
-            <h1>KANTOR WILAYAH SULAWESI TENGAH</h1>
-            <p>Jalan Dewi Sartika Nomor 23 Palu 94114<br>
-               Telepon : (0451) 482353, Faksimili : (0451) 481205<br>
-               Laman: http://sulteng.kemenkumham.go.id/, Email: kumpulansulteng@gmail.com</p>
-        </div>
-    </div>
 
-    <!-- Judul Dokumen Sesuai Format Fisik -->
-    <div class="doc-title">
-        SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK
-    </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <label for="pilihPelaksana" style="font-weight: bold; color: #334155;">Pilih Pelaksana:</label>
+            <select id="pilihPelaksana" onchange="gantiPelaksana(this.value)" style="padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 12px; background: #fff; min-width: 240px;">
+                @foreach($daftarPelaksana as $idx => $item)
+                    <option value="{{ $item->id }}" {{ (string)$selectedId === (string)$item->id ? 'selected' : '' }}>
+                        {{ $idx + 1 }}. {{ $item->name }}{{ !empty($item->gelar) ? ', '.$item->gelar : '' }}
+                    </option>
+                @endforeach
+                @if($daftarPelaksana->count() > 1)
+                    <option value="all" {{ $tampilkanSemua ? 'selected' : '' }}>
+                        -- Semua Pelaksana ({{ $daftarPelaksana->count() }} Lembar) --
+                    </option>
+                @endif
+            </select>
 
-    <p style="margin: 0 0 8px 0;">Yang bertanda tangan di bawah ini :</p>
-
-    <!-- Data Diri Pegawai Pelaksana -->
-    <table class="bio-table">
-        <tr>
-            <td class="col-label">Nama</td>
-            <td class="col-colon">:</td>
-            <td><strong>{{ $pelaksana->name ?? 'Pelaksana Perjalanan Dinas' }}{{ !empty($pelaksana->gelar) ? ', '.$pelaksana->gelar : '' }}</strong></td>
-        </tr>
-        <tr>
-            <td class="col-label">NIP</td>
-            <td class="col-colon">:</td>
-            <td>{{ $pelaksana->nip ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="col-label">Jabatan</td>
-            <td class="col-colon">:</td>
-            <td>{{ $pelaksana->jabatan ?? 'Pegawai Negeri Sipil' }}</td>
-        </tr>
-    </table>
-
-    <p style="margin: 12px 0 6px 0;">Menyatakan dengan sesungguhnya :</p>
-
-    <!-- Poin Pernyataan Persis Sesuai Naskah Fisik Asli -->
-    <table class="statement-table">
-        <tr>
-            <td class="col-num">1.</td>
-            <td>
-                Bahwa Biaya {{ $trip->maksud_tujuan ?? 'Kegiatan Perjalanan Dinas' }} di {{ $trip->tujuan_kota ?? 'Daerah Tujuan' }}, selama {{ $trip->jumlah_hari ?? 3 }} ({{ $terbilangHari ?? 'Tiga' }}) hari mulai tgl {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM') }} s.d {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y') }} dengan jumlah sebesar Rp. {{ number_format($totalBiaya, 0, ',', '.') }}
-            </td>
-        </tr>
-        <tr>
-            <td class="col-num">2.</td>
-            <td>
-                Dari jumlah tersebut, apabila di kemudian hari terdapat kelebihan atau terdapat hal-hal yang tidak benar atas perjalanan dinas tersebut diatas, saya bersedia untuk mengganti kelebihan atau kerugian negara tersebut untuk menyetorkan ke Kas Negara.
-            </td>
-        </tr>
-    </table>
-
-    <p style="margin: 18px 0 0 0; text-align: justify;">
-        Demikian pernyataan ini saya buat dengan sebenar-benarnya.
-    </p>
-
-    <!-- Tanda Tangan Pojok Kanan Bawah Sesuai Fisik Asli -->
-    <div class="ttd-container">
-        <div class="ttd-box">
-            Palu, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('MMMM Y') }}<br>
-            Yang melakukan perjalanan dinas
-
-            <div class="ttd-space"></div>
-
-            <strong><u>{{ $pelaksana->name ?? 'Pelaksana Tugas' }}{{ !empty($pelaksana->gelar) ? ', '.$pelaksana->gelar : '' }}</u></strong><br>
-            NIP {{ $pelaksana->nip ?? '-' }}
+            <button type="button" onclick="window.print()" style="padding: 7px 18px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
+                Cetak / Simpan PDF
+            </button>
         </div>
     </div>
+
+    <!-- Loop Lembar SPTJM Sesuai Pilihan -->
+    @foreach($daftarPelaksana as $item)
+        @if($tampilkanSemua || (string)$item->id === (string)$selectedId)
+            @php
+                // Ambil biaya masing-masing pelaksana jika tersimpan per personil, fallback ke $totalBiaya umum
+                $biayaIndividu = $item->total_biaya
+                    ?? ($item->pivot->total_biaya ?? ($biayaPerOrang[$item->id] ?? ($totalBiaya ?? 0)));
+            @endphp
+
+            <div class="page-sheet">
+                <!-- Kop Surat Resmi Logo Pengayoman -->
+                <div class="kop-container">
+                    <div class="kop-logo">
+                        <img src="{{ asset('images/pengayoman.png') }}" alt="Logo Pengayoman">
+                    </div>
+                    <div class="kop-text">
+                        <h2>KEMENTERIAN HUKUM RI</h2>
+                        <h1>KANTOR WILAYAH SULAWESI TENGAH</h1>
+                        <p>Jalan Dewi Sartika Nomor 23 Palu 94114<br>
+                           Telepon : (0451) 482353, Faksimili : (0451) 481205<br>
+                           Laman: http://sulteng.kemenkumham.go.id/, Email: kumpulansulteng@gmail.com</p>
+                    </div>
+                </div>
+
+                <!-- Judul Dokumen Sesuai Format Fisik -->
+                <div class="doc-title">
+                    SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK
+                </div>
+
+                <p style="margin: 0 0 8px 0;">Yang bertanda tangan di bawah ini :</p>
+
+                <!-- Data Diri Pegawai Pelaksana -->
+                <table class="bio-table">
+                    <tr>
+                        <td class="col-label">Nama</td>
+                        <td class="col-colon">:</td>
+                        <td><strong>{{ $item->name ?? 'Pelaksana Perjalanan Dinas' }}{{ !empty($item->gelar) ? ', '.$item->gelar : '' }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="col-label">NIP</td>
+                        <td class="col-colon">:</td>
+                        <td>{{ $item->nip ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="col-label">Jabatan</td>
+                        <td class="col-colon">:</td>
+                        <td>{{ $item->jabatan ?? 'Pegawai Negeri Sipil' }}</td>
+                    </tr>
+                </table>
+
+                <p style="margin: 12px 0 6px 0;">Menyatakan dengan sesungguhnya :</p>
+
+                <!-- Poin Pernyataan Persis Sesuai Naskah Fisik Asli -->
+                <table class="statement-table">
+                    <tr>
+                        <td class="col-num">1.</td>
+                        <td>
+                            Bahwa Biaya {{ $trip->maksud_tujuan ?? 'Kegiatan Perjalanan Dinas' }} di {{ $trip->tujuan_kota ?? 'Daerah Tujuan' }}, selama {{ $trip->jumlah_hari ?? 3 }} ({{ $terbilangHari ?? 'Tiga' }}) hari mulai tgl {{ \Carbon\Carbon::parse($trip->tanggal_berangkat ?? now())->isoFormat('D MMMM') }} s.d {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('D MMMM Y') }} dengan jumlah sebesar Rp. {{ number_format($biayaIndividu, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-num">2.</td>
+                        <td>
+                            Dari jumlah tersebut, apabila di kemudian hari terdapat kelebihan atau terdapat hal-hal yang tidak benar atas perjalanan dinas tersebut diatas, saya bersedia untuk mengganti kelebihan atau kerugian negara tersebut untuk menyetorkan ke Kas Negara.
+                        </td>
+                    </tr>
+                </table>
+
+                <p style="margin: 18px 0 0 0; text-align: justify;">
+                    Demikian pernyataan ini saya buat dengan sebenar-benarnya.
+                </p>
+
+                <!-- Tanda Tangan Pojok Kanan Bawah Sesuai Fisik Asli -->
+                <div class="ttd-container">
+                    <div class="ttd-box">
+                        Palu, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ \Carbon\Carbon::parse($trip->tanggal_kembali ?? now())->isoFormat('MMMM Y') }}<br>
+                        Yang melakukan perjalanan dinas
+
+                        <div class="ttd-space"></div>
+
+                        <strong><u>{{ $item->name ?? 'Pelaksana Tugas' }}{{ !empty($item->gelar) ? ', '.$item->gelar : '' }}</u></strong><br>
+                        NIP {{ $item->nip ?? '-' }}
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endforeach
+
+    <script>
+        function gantiPelaksana(employeeId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('employee_id', employeeId);
+            window.location.href = url.toString();
+        }
+    </script>
 
 </body>
 </html>

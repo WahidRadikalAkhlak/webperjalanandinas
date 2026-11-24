@@ -115,7 +115,7 @@
     <div class="no-print">
         <form method="POST" action="<?php echo e(route('templates.print.nominatif', $trip->id)); ?>" id="formBank">
             <?php echo csrf_field(); ?>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; pb: 6px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
                 <div>
                     <strong style="font-size: 13px; color: #1e293b;">Input Manual Rekening Bank Pelaksana Perjadin</strong>
                     <p style="margin: 2px 0 0 0; font-size: 11px; color: #64748b;">Ketik nama bank, nama pemilik rekening, dan no rekening masing-masing pegawai di bawah ini, lalu klik Update.</p>
@@ -136,13 +136,13 @@
                     <strong style="color: #0f172a; display: block; margin-bottom: 4px;"><?php echo e($idx + 1); ?>. <?php echo e($p->name); ?></strong>
                     <div style="display: flex; flex-direction: column; gap: 4px;">
                         <input type="text" name="bank[<?php echo e($p->id); ?>]"
-                               value="<?php echo e($inputBank[$p->id] ?? ($p->bank ?? 'Bank Syariah Indonesia')); ?>"
+                               value="<?php echo e($inputBank[$p->id] ?? ''); ?>"
                                placeholder="Nama Bank (Contoh: Bank Syariah Indonesia)">
                         <input type="text" name="nama_rekening[<?php echo e($p->id); ?>]"
-                               value="<?php echo e($inputNamaRek[$p->id] ?? ($p->name ?? '')); ?>"
+                               value="<?php echo e($inputNamaRek[$p->id] ?? ''); ?>"
                                placeholder="Nama Rekening Penerima">
                         <input type="text" name="no_rekening[<?php echo e($p->id); ?>]"
-                               value="<?php echo e($inputNoRek[$p->id] ?? ($p->no_rekening ?? '7128204819')); ?>"
+                               value="<?php echo e($inputNoRek[$p->id] ?? ''); ?>"
                                placeholder="Nomor Rekening">
                     </div>
                 </div>
@@ -260,9 +260,10 @@
                     $sumLainnya += $lainnya;
                     $sumTotal += $totalPerOrang;
 
-                    $bankVal = $inputBank[$p->id] ?? ($p->bank ?? 'Bank Syariah Indonesia');
-                    $namaRekVal = $inputNamaRek[$p->id] ?? ($p->name ?? '');
-                    $noRekVal = $inputNoRek[$p->id] ?? ($p->no_rekening ?? '7128204819');
+                    // Awalnya kosong, hanya terisi setelah form disubmit ($inputBank, $inputNamaRek, $inputNoRek)
+                    $bankVal = $inputBank[$p->id] ?? '';
+                    $namaRekVal = $inputNamaRek[$p->id] ?? '';
+                    $noRekVal = $inputNoRek[$p->id] ?? '';
                 ?>
             <tr>
                 <td style="text-align: center;"><?php echo e($idx + 1); ?></td>
@@ -288,9 +289,11 @@
                 <td style="text-align: right; font-weight: bold;"><?php echo e(number_format($totalPerOrang, 0, ',', '.')); ?></td>
                 <!-- Kolom 18 Rekening Bank Manual -->
                 <td style="line-height: 1.2;">
-                    <strong><?php echo e($bankVal); ?></strong><br>
-                    <?php echo e($namaRekVal); ?><br>
-                    <span style="font-family: monospace; font-size: 7pt;"><?php echo e($noRekVal); ?></span>
+                    <?php if($bankVal !== '' || $namaRekVal !== '' || $noRekVal !== ''): ?>
+                        <strong><?php echo e($bankVal); ?></strong><br>
+                        <?php echo e($namaRekVal); ?><br>
+                        <span style="font-family: monospace; font-size: 7pt;"><?php echo e($noRekVal); ?></span>
+                    <?php endif; ?>
                 </td>
             </tr>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>

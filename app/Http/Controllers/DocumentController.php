@@ -184,6 +184,7 @@ class DocumentController extends Controller
     }
 
     // 7. Cetak SPTJM
+    // 7. Cetak SPTJM
     public function printSptjm(Request $request, $id = null)
     {
         $trip = $id
@@ -196,17 +197,29 @@ class DocumentController extends Controller
         $durasiHari = (int) ($trip->jumlah_hari ?: 1);
         $terbilangHari = $angkaHari[$durasiHari] ?? (string)$durasiHari;
 
+        $memberIds = $trip->member_ids
+            ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true))
+            : [];
+
+        // Ambil semua pelaksana yang ikut dalam Perjadin ini
+        $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
+
         $employeeId = $request->input('employee_id');
         $pelaksana = null;
-        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
 
-        if ($employeeId) {
-            $pelaksana = Employee::find($employeeId);
-        } elseif (!empty($memberIds)) {
-            $pelaksana = Employee::find($memberIds[0]);
+        if ($employeeId && $employeeId !== 'all') {
+            $pelaksana = $personilList->firstWhere('id', $employeeId) ?? Employee::find($employeeId);
+        } elseif ($personilList->isNotEmpty()) {
+            $pelaksana = $personilList->first();
         }
 
-        return view('templates.print_sptjm', compact('trip', 'totalBiaya', 'terbilangHari', 'pelaksana'));
+        return view('templates.print_sptjm', compact(
+            'trip',
+            'totalBiaya',
+            'terbilangHari',
+            'pelaksana',
+            'personilList'
+        ));
     }
 
     // 8. Cetak Rincian Biaya & SPD Rampung

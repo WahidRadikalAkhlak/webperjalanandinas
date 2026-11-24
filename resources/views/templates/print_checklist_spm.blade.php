@@ -6,8 +6,8 @@
     <title>Blanko Check List Pengajuan SPM</title>
     <style>
         @page {
-            size: A4 portrait;
-            margin: 10mm 12mm 10mm 12mm;
+            size: 215mm 330mm;
+            margin: 0;
         }
 
         * {
@@ -109,9 +109,25 @@
         }
 
         @media print {
-            .no-print { display: none !important; }
-            body { background: transparent; }
+        html, body {
+            width: 215mm;
+            height: 330mm;
+            margin: 0;
+            /* Beri padding sebagai pengganti margin kertas yang dinolkan */
+            padding: 8mm 10mm;
+            box-sizing: border-box;
         }
+        table {
+            /* Perkecil sedikit tinggi baris atau font jika masih terpotong ke halaman 2 */
+            font-size: 9px !important;
+            line-height: 1.15 !important;
+        }
+
+        td, th {
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+        }
+}
     </style>
 </head>
 <body>
@@ -517,30 +533,39 @@
             <!-- 4 Tingkat Tanda Tangan Verifikasi -->
             <td class="ttd-cell">
                 <table class="ttd-subtable">
-                    <tr>
-                        <td>
-                            <strong>PELAKSANA KEGIATAN</strong>
-                            <div style="height: 18px;"></div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <strong>BENDAHARA PENGELUARAN PEMBANTU</strong>
-                            <div style="height: 18px;"></div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <strong>VERIFIKATOR</strong>
-                            <div style="height: 18px;"></div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <strong>KETUA TIM</strong>
-                            <div style="height: 18px;"></div>
-                        </td>
-                    </tr>
+                    <!-- Bagian Kolom Tanda Tangan / Paraf di Kanan Bawah -->
+                        <tr>
+                            <td colspan="3" class="text-center font-bold py-1.5 border border-black">
+                                PELAKSANA KEGIATAN
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-center font-bold py-1.5 border border-black">
+                                BENDAHARA PENGELUARAN PEMBANTU
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-center font-bold py-1.5 border border-black">
+                                VERIFIKATOR
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-center font-bold py-1.5 border border-black">
+                                KETUA TIM
+                            </td>
+                        </tr>
+
+                        <!-- TAMBAHAN BARU DI BAWAH KETUA TIM -->
+                        <tr>
+                            <td colspan="3" class="text-center font-bold py-1.5 border border-black">
+                                PPK
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-center font-bold py-1.5 border border-black">
+                                PPSM
+                            </td>
+                        </tr>
                 </table>
             </td>
         </tr>

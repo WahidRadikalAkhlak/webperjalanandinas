@@ -1,6 +1,6 @@
 <?php $__env->startSection('title', 'Galeri Template Dokumen SPJ'); ?>
 <?php $__env->startSection('page_title', 'Pusat Naskah & Template Pertanggungjawaban'); ?>
-<?php $__env->startSection('page_subtitle', 'Format cetak resmi pertanggungjawaban (SPJ Rampung) Kanwil Kementerian Hukum Sulawesi Tengah'); ?>
+<?php $__env->startSection('page_subtitle', 'Format cetak resmi administrasi & pertanggungjawaban (SPJ Rampung) Kanwil Kementerian Hukum Sulawesi Tengah'); ?>
 
 <?php $__env->startSection('content'); ?>
 <div class="space-y-7 max-w-7xl mx-auto" x-data="{
@@ -21,14 +21,13 @@
             <div class="space-y-2 max-w-3xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs text-amber-300 font-bold">
                     <i class="fa-solid fa-stamp"></i>
-                    <span>Standar Dokumen Keuangan Perjalanan Dinas</span>
+                    <span>Standar Dokumen Administrasi & Keuangan Perjalanan Dinas</span>
                 </div>
                 <h3 class="text-xl md:text-2xl font-extrabold tracking-tight">
                     Template Dokumen Resmi Penatausahaan & SPJ Rampung
                 </h3>
                 <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
-                    Dokumen pra-dinas (Surat Tugas dan SPD/Visum) diterbitkan otomatis saat penetapan penugasan.
-                    Halaman ini menyediakan seluruh naskah pertanggungjawaban anggaran riil yang siap dicetak dan ditandatangani.
+                    Siapkan Nota Dinas permohonan penugasan atau cetak langsung seluruh naskah pertanggungjawaban anggaran riil yang telah disesuaikan dengan tata naskah dinas Kanwil Kemenkum Sulawesi Tengah.
                 </p>
             </div>
 
@@ -41,8 +40,34 @@
         </div>
     </div>
 
-    <!-- 2. GRID KARTU TEMPLATE DOKUMEN (7 NASKAH BAKU) -->
+    <!-- 2. GRID KARTU TEMPLATE DOKUMEN (8 NASKAH BAKU) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- 0. NOTA DINAS PERMOHONAN SURAT TUGAS (BARU) -->
+        <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-cyan-400 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1">
+            <div class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 border border-cyan-100 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-file-signature"></i>
+                    </div>
+                    <span class="px-2.5 py-1 bg-cyan-100/70 text-cyan-800 rounded-lg text-[10px] font-bold border border-cyan-200 uppercase tracking-wider">
+                        Pra-Perjadin
+                    </span>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-base text-slate-900 group-hover:text-cyan-700 transition-colors">
+                        Nota Dinas Permohonan ST
+                    </h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mt-1.5">
+                        Naskah pengajuan penerbitan Surat Tugas kepada Kakanwil dilengkapi pilihan rujukan dasar hukum per bidang/divisi dan daftar personil.
+                    </p>
+                </div>
+            </div>
+            <a href="<?php echo e(route('templates.nota_dinas.create', $approvedTrips->first()->id ?? null)); ?>" class="w-full py-3 bg-gradient-to-r from-cyan-600 to-cyan-700 hover:from-cyan-700 hover:to-cyan-800 text-white font-bold text-xs rounded-2xl shadow-sm hover:shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Buat & Cetak Nota Dinas</span>
+            </a>
+        </div>
 
         <!-- 1. Rincian Biaya & SPD Rampung (RAB) -->
         <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-sky-300 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1">
@@ -200,34 +225,31 @@
             </button>
         </div>
 
-        <!-- 7. CHECK LIST PENGAJUAN SPM (BLANKO VERIFIKASI) -->
-        <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-purple-300 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1 md:col-span-2 lg:col-span-3 bg-gradient-to-r from-white via-purple-50/20 to-white">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex items-start gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center text-lg shadow-inner shrink-0 group-hover:scale-110 transition-transform">
+        <!-- 7. Check List Pengajuan SPM (Blanko Verifikasi) -->
+        <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-purple-300 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1 md:col-span-2 lg:col-span-2 bg-gradient-to-r from-white via-purple-50/20 to-white">
+            <div class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform">
                         <i class="fa-solid fa-list-check"></i>
                     </div>
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <h4 class="font-extrabold text-base text-slate-900 group-hover:text-purple-700 transition-colors">
-                                Check List Pengajuan SPM (Surat Perintah Membayar)
-                            </h4>
-                            <span class="px-2.5 py-0.5 bg-purple-100 text-purple-800 rounded-lg text-[10px] font-bold border border-purple-200 uppercase tracking-wider">
-                                Lembar Kendali Baku
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-500 leading-relaxed max-w-3xl">
-                            Blanko pengujian fisik kelengkapan berkas SPM LS Perjalanan Dinas dan ragam jenis SPM lainnya,
-                            lengkap dengan kolom disposisi catatan verifikator dan 4 kotak tanda tangan pejabat pemeriksa.
-                        </p>
-                    </div>
+                    <span class="px-2.5 py-1 bg-purple-100 text-purple-800 rounded-lg text-[10px] font-bold border border-purple-200 uppercase tracking-wider">
+                        Lembar Kendali Baku
+                    </span>
                 </div>
-
-                <a href="<?php echo e(route('templates.print.checklist_spm')); ?>" target="_blank" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold text-xs rounded-2xl shadow-sm hover:shadow-md transition flex items-center justify-center gap-2 shrink-0">
-                    <i class="fa-solid fa-print"></i>
-                    <span>Cetak Blanko Check List SPM</span>
-                </a>
+                <div>
+                    <h4 class="font-extrabold text-base text-slate-900 group-hover:text-purple-700 transition-colors">
+                        Check List Pengajuan SPM (Surat Perintah Membayar)
+                    </h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mt-1.5">
+                        Blanko pengujian fisik kelengkapan berkas SPM LS Perjalanan Dinas dan ragam jenis SPM lainnya, lengkap dengan kolom catatan verifikator serta kotak tanda tangan pejabat pemeriksa.
+                    </p>
+                </div>
             </div>
+
+            <a href="<?php echo e(route('templates.print.checklist_spm')); ?>" target="_blank" class="w-full py-3 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold text-xs rounded-2xl shadow-sm hover:shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak Blanko Check List SPM</span>
+            </a>
         </div>
 
     </div>
@@ -324,7 +346,7 @@
                 </div>
             </div>
 
-            <!-- Tahap 2: Pilih Pos Anggaran yang Dikeluarkan DPR-nya -->
+            <!-- Tahap 2: Pilih Pos Anggaran -->
             <div class="space-y-2 pt-1 border-t border-slate-100">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                     2. Pilih Pos Anggaran Pengeluaran Riil:

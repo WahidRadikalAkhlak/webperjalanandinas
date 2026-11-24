@@ -69,7 +69,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/print-laporan/{id?}', [DocumentController::class, 'printLaporan'])->name('print.laporan');
         Route::get('/print-spp/{id?}', [DocumentController::class, 'printSpp'])->name('print.spp');
         Route::get('/print-checklist-spm/{id?}', [DocumentController::class, 'printChecklistSpm'])->name('print.checklist_spm');
-
+        Route::get('/nota-dinas/create/{id?}', [DocumentController::class, 'createNotaDinas'])->name('nota_dinas.create');
+        Route::match(['get', 'post'], '/print-nota-dinas/{id?}', [DocumentController::class, 'printNotaDinas'])->name('print.nota_dinas');
 
 
         Route::delete('/document/{id}/delete', [DocumentController::class, 'deleteDocument'])->name('document.delete');
