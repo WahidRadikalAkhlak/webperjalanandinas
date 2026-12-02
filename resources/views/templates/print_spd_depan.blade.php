@@ -9,10 +9,14 @@
             size: A4 portrait;
             margin: 10mm 15mm;
         }
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
         body {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 9.5pt;
+            font-size: 9pt;
             line-height: 1.3;
             color: #000;
             background: #fff;
@@ -21,48 +25,80 @@
         }
         .header-table {
             width: 100%;
-            margin-bottom: 8px;
-            border-bottom: 2px solid #000;
-            padding-bottom: 6px;
+            margin-bottom: 6px;
+            border-collapse: collapse;
         }
         .header-left {
             font-size: 8pt;
             font-weight: bold;
-            line-height: 1.2;
+            line-height: 1.25;
+            vertical-align: bottom;
+            text-align: center;
         }
         .header-center {
             text-align: center;
+            vertical-align: top;
+        }
+        .header-center img {
+            width: 52px;
+            height: auto;
+            display: block;
+            margin: 0 auto 3px auto;
         }
         .header-right {
             font-size: 8pt;
-            text-align: right;
-            vertical-align: top;
+            vertical-align: middle;
         }
         .main-title {
             text-align: center;
             font-weight: bold;
             font-size: 11pt;
-            text-decoration: underline;
             margin-top: 6px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
         }
         .spd-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9pt;
+            font-size: 8.8pt;
         }
         .spd-table th, .spd-table td {
             border: 1px solid #000;
             padding: 4px 6px;
             vertical-align: top;
         }
-        .col-no { width: 30px; text-align: center; }
+        .col-no { width: 28px; text-align: center; }
         .col-label { width: 230px; }
         .col-val { }
+
+        /* Tabel Khusus Sub-Kolom Poin 8 (Pengikut) */
+        .pengikut-wrapper {
+            padding: 0 !important;
+        }
+        .pengikut-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+        }
+        .pengikut-table td {
+            border: none;
+            border-right: 1px solid #000;
+            padding: 4px 6px;
+            vertical-align: top;
+        }
+        .pengikut-table td:last-child {
+            border-right: none;
+        }
+        .list-pengikut {
+            margin: 4px 0 0 0;
+            padding-left: 16px;
+            line-height: 1.45;
+        }
+
         .ttd-table {
             width: 100%;
-            margin-top: 15px;
-            font-size: 9pt;
+            margin-top: 14px;
+            font-size: 8.8pt;
             page-break-inside: avoid;
         }
         @media print {
@@ -79,33 +115,42 @@
         </button>
     </div>
 
-    <!-- Header Kanwil & Kementerian Keuangan -->
+    <!-- Header Garuda, Kanwil & Nomor Lembar -->
     <table class="header-table">
         <tr>
-            <td style="width: 35%;" class="header-left">
+            <td style="width: 36%;" class="header-left">
                 KEMENTERIAN HUKUM R.I.<br>
                 KANTOR WILAYAH SULAWESI TENGAH<br>
-                <span style="font-size: 7pt; font-weight: normal;">Jalan Dewi Sartika No. 23 Palu Selatan</span>
+                <span style="font-size: 6.8pt; font-weight: normal;">
+                    Alamat Jln. Dewi Sartika No. 23 Palu Selatan<br>
+                    No. Telp. / Faximili (0451) 482353 / 481205 Kode Pos 94114
+                </span>
             </td>
-            <td style="width: 30%;" class="header-center">
-                <div style="font-weight: bold; font-size: 9pt;">MENTERI KEUANGAN<br>REPUBLIK INDONESIA</div>
+            <td style="width: 28%;" class="header-center">
+                <img src="{{ asset('images/garuda.png') }}"
+                     onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Coat_of_arms_of_Indonesia.svg/240px-Coat_of_arms_of_Indonesia.svg.png';"
+                     alt="Garuda Pancasila">
+                <div style="font-weight: bold; font-size: 8.5pt; line-height: 1.2;">
+                    MENTERI KEUANGAN<br>
+                    REPUBLIK INDONESIA
+                </div>
             </td>
-            <td style="width: 35%;" class="header-right">
-                <table style="width: 100%; font-size: 8pt; text-align: left;">
+            <td style="width: 36%;" class="header-right">
+                <table style="width: 100%; font-size: 8pt; text-align: left; border-collapse: collapse;">
                     <tr>
-                        <td style="width: 45%;">Lembar ke</td>
-                        <td style="width: 5%;">:</td>
-                        <td>..............</td>
+                        <td style="width: 32%; padding: 1px 0;">Lembar ke</td>
+                        <td style="width: 4%; padding: 1px 0;">:</td>
+                        <td style="padding: 1px 0;">........................................</td>
                     </tr>
                     <tr>
-                        <td>Kode No.</td>
-                        <td>:</td>
-                        <td>..............</td>
+                        <td style="padding: 1px 0;">Kode No.</td>
+                        <td style="padding: 1px 0;">:</td>
+                        <td style="padding: 1px 0;">........................................</td>
                     </tr>
                     <tr>
-                        <td>Nomor</td>
-                        <td>:</td>
-                        <td><strong>{{ $trip->nomor_surat }}</strong></td>
+                        <td style="padding: 1px 0;">Nomor</td>
+                        <td style="padding: 1px 0;">:</td>
+                        <td style="padding: 1px 0;"><strong>{{ $trip->nomor_surat }}</strong></td>
                     </tr>
                 </table>
             </td>
@@ -114,7 +159,7 @@
 
     <div class="main-title">SURAT PERJALANAN DINAS</div>
 
-    <!-- Tabel 10 Butir SPD Baku PMK No. 119/2023 -->
+    <!-- Tabel 10 Butir SPD Baku -->
     <table class="spd-table">
         <tr>
             <td class="col-no">1.</td>
@@ -127,22 +172,21 @@
             <td class="col-no">2.</td>
             <td class="col-label">Nama / NIP Pegawai yang melaksanakan perjalanan dinas</td>
             <td class="col-val">
-                <strong>{{ $employee->name ?? 'Pegawai' }}{{ !empty($employee->gelar) ? ', '.$employee->gelar : '' }}</strong><br>
-                <span>NIP. {{ $employee->nip ?? '-' }}</span>
+                <strong>{{ $employee->name ?? 'Pegawai' }}{{ !empty($employee->gelar) ? ', '.$employee->gelar : '' }}</strong> / NIP. {{ $employee->nip ?? '-' }}
             </td>
         </tr>
         <tr>
-            <td class="col-no">3.</td>
-            <td class="col-label">
-                a. Pangkat dan Golongan menurut GPNS<br>
-                b. Jabatan<br>
-                c. Tingkat Biaya Perjalanan Dinas
-            </td>
-            <td class="col-val">
-                a. {{ $employee->pangkat ?? 'Penata' }} ({{ $employee->golongan ?? '-' }})<br>
-                b. {{ $employee->jabatan ?? '-' }}<br>
-                c. C
-            </td>
+            <td class="col-no" rowspan="3">3.</td>
+            <td class="col-label">a. Pangkat dan Golongan menurut GPNS</td>
+            <td class="col-val">a. {{ $employee->pangkat ?? 'Penata' }} ( {{ $employee->golongan ?? '-' }} )</td>
+        </tr>
+        <tr>
+            <td class="col-label">b. J a b a t a n</td>
+            <td class="col-val">b. {{ $employee->jabatan ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td class="col-label">c. Tingkat Biaya Perjalanan Dinas</td>
+            <td class="col-val">c. C</td>
         </tr>
         <tr>
             <td class="col-no">4.</td>
@@ -155,34 +199,55 @@
             <td class="col-val">{{ $trip->moda_transportasi }}</td>
         </tr>
         <tr>
-            <td class="col-no">6.</td>
-            <td class="col-label">
-                a. Tempat Berangkat<br>
-                b. Tempat Tujuan
-            </td>
-            <td class="col-val">
-                a. {{ $trip->asal_kota }}<br>
-                b. {{ $trip->tujuan_kota }}
-            </td>
+            <td class="col-no" rowspan="2">6.</td>
+            <td class="col-label">a. Tempat Berangkat</td>
+            <td class="col-val">a. {{ $trip->asal_kota }}</td>
         </tr>
         <tr>
-            <td class="col-no">7.</td>
-            <td class="col-label">
-                a. Lama Perjalanan Dinas<br>
-                b. Tanggal Berangkat<br>
-                c. Tanggal Harus Kembali / Tiba di Tempat Baru
-            </td>
-            <td class="col-val">
-                a. {{ $trip->jumlah_hari }} Hari<br>
-                b. {{ $trip->tanggal_berangkat }}<br>
-                c. {{ $trip->tanggal_kembali }}
-            </td>
+            <td class="col-label">b. Tempat Tujuan</td>
+            <td class="col-val">b. {{ $trip->tujuan_kota }}</td>
         </tr>
+        <tr>
+            <td class="col-no" rowspan="3">7.</td>
+            <td class="col-label">a. Lama Perjalanan Dinas</td>
+            <td class="col-val">a. {{ $trip->jumlah_hari }} Hari</td>
+        </tr>
+        <tr>
+            <td class="col-label">b. Tanggal Berangkat</td>
+            <td class="col-val">b. {{ \Carbon\Carbon::parse($trip->tanggal_berangkat)->isoFormat('DD MMMM Y') }}</td>
+        </tr>
+        <tr>
+            <td class="col-label">c. Tanggal Harus Kembali / Tiba di Tempat Baru</td>
+            <td class="col-val">c. {{ \Carbon\Carbon::parse($trip->tanggal_kembali)->isoFormat('DD MMMM Y') }}</td>
+        </tr>
+
+        <!-- POIN 8: PENGIKUT SESUAI LAMPIRAN FISIK (1-5, TANGGAL LAHIR, KETERANGAN) -->
         <tr>
             <td class="col-no">8.</td>
-            <td class="col-label">Pengikut : Nama</td>
-            <td class="col-val">-</td>
+            <td colspan="2" class="pengikut-wrapper">
+                <table class="pengikut-table">
+                    <tr>
+                        <td style="width: 230px;">
+                            Pengikut &nbsp;&nbsp; : &nbsp;&nbsp; N a m a
+                            <ol class="list-pengikut">
+                                <li></li>
+                                <li></li>
+                                <li></li>
+                                <li></li>
+                                <li></li>
+                            </ol>
+                        </td>
+                        <td style="width: 34%; text-align: center;">
+                            Tanggal Lahir
+                        </td>
+                        <td style="text-align: center;">
+                            Keterangan
+                        </td>
+                    </tr>
+                </table>
+            </td>
         </tr>
+
         <tr>
             <td class="col-no">9.</td>
             <td class="col-label">
@@ -191,6 +256,7 @@
                 b. Mata Anggaran
             </td>
             <td class="col-val">
+                <br>
                 a. Kantor Wilayah Kementerian Hukum Sulawesi Tengah<br>
                 b. {{ $trip->sumber_anggaran }}
             </td>
@@ -198,32 +264,32 @@
         <tr>
             <td class="col-no">10.</td>
             <td class="col-label">Keterangan Lain - Lain</td>
-            <td class="col-val">-</td>
+            <td class="col-val"></td>
         </tr>
     </table>
 
     <!-- Tanda Tangan PPK -->
     <table class="ttd-table">
         <tr>
-            <td style="width: 55%;"></td>
-            <td style="width: 45%;">
-                <table style="width: 100%;">
+            <td style="width: 52%;"></td>
+            <td style="width: 48%;">
+                <table style="width: 100%; border-collapse: collapse;">
                     <tr>
-                        <td style="width: 40%;">Dikeluarkan di</td>
+                        <td style="width: 38%;">Dikeluarkan di</td>
                         <td style="width: 5%;">:</td>
                         <td>{{ $trip->asal_kota }}</td>
                     </tr>
                     <tr>
                         <td>Pada Tanggal</td>
                         <td>:</td>
-                        <td>{{ $trip->tanggal_berangkat }}</td>
+                        <td>{{ strtoupper(\Carbon\Carbon::parse($trip->tanggal_berangkat)->isoFormat('D MMMM Y')) }}</td>
                     </tr>
                 </table>
-                <div style="margin-top: 10px; font-weight: bold; text-align: center;">
+                <div style="margin-top: 8px; text-align: center;">
                     PEJABAT PEMBUAT KOMITMEN
                     <div style="height: 55px;"></div>
-                    <u>{{ $ppk->name ?? 'Abraham Haryanto' }}{{ isset($ppk->gelar) ? ', '.$ppk->gelar : ', S.H., M.H.' }}</u><br>
-                    <span style="font-weight: normal;">NIP. {{ $ppk->nip ?? '198104052005011001' }}</span>
+                    <strong><u>{{ $ppk->name ?? 'Abraham Haryanto' }}{{ isset($ppk->gelar) ? ', '.$ppk->gelar : ', S.H., M.H.' }}</u></strong><br>
+                    <span>NIP. {{ $ppk->nip ?? '198104052005011001' }}</span>
                 </div>
             </td>
         </tr>

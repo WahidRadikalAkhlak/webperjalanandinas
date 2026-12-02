@@ -32,7 +32,7 @@
         }
 
         .header-garuda img {
-            width: 50px;
+            width: 52px;
             height: auto;
             display: block;
             margin: 0 auto 3px auto;
@@ -109,7 +109,9 @@
 
     <!-- Kop Garuda Kementerian Keuangan -->
     <div class="header-garuda">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Coat_of_arms_of_Indonesia.svg/240px-Coat_of_arms_of_Indonesia.svg.png" alt="Garuda Pancasila">
+        <img src="{{ asset('images/garuda.png') }}"
+             onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Coat_of_arms_of_Indonesia.svg/240px-Coat_of_arms_of_Indonesia.svg.png';"
+             alt="Garuda Pancasila">
         <div class="kemenkeu-text">
             MENTERI KEUANGAN<br>
             REPUBLIK INDONESIA
