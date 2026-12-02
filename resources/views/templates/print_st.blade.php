@@ -284,7 +284,7 @@
         <!-- Judul & Nomor -->
         <div class="doc-title">
             <h3>SURAT TUGAS</h3>
-            <p>Nomor : {{ $trip->nomor_surat ?? 'W.24-UM.01.01-727' }}</p>
+            <p>Nomor : {{ $trip->nomor_surat ?? '........................................ (Belum Diterbitkan Kepegawaian)' }}</p>
         </div>
 
         <div class="kakanwil-title">
@@ -325,14 +325,14 @@
                     Peraturan Menteri Hukum Republik Indonesia Nomor : 2 Tahun 2024 tentang Organisasi dan Tata Kerja Kantor Wilayah Kementerian Hukum (Berita Negara Republik Indonesia Tahun 2024 Nomor 912);
                 </td>
             </tr>
-            <tr>
-                <td class="col-label"></td>
-                <td class="col-colon"></td>
-                <td>3.</td>
-                <td>
-                    Nota Dinas {{ $trip->bidang_tujuan ?? 'Divisi Pelayanan Hukum' }} hal Permohonan Surat Tugas.
-                </td>
-            </tr>
+                <tr>
+                    <td class="col-label"></td>
+                    <td class="col-colon"></td>
+                    <td>3.</td>
+                    <td>
+                        Nota Dinas {{ $trip->bidang_tujuan ?? 'Divisi Pelayanan Hukum' }} Nomor {{ $trip->nomor_nota_dinas ?? '-' }} tanggal {{ \Carbon\Carbon::parse($trip->created_at ?? now())->isoFormat('D MMMM Y') }} hal Permohonan Surat Tugas.
+                    </td>
+                </tr>
             <tr>
                 <td colspan="4" class="menugaskan-row">MENUGASKAN :</td>
             </tr>

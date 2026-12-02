@@ -98,6 +98,7 @@
         </div>
     </div>
 
+    @if(Auth::user()->role === 'bendahara')
     <!-- 3. AKSES CEPAT TEMPLATE & DOKUMEN PERTANGGUNGJAWABAN -->
     <div class="bg-gradient-to-b from-white to-slate-50 rounded-2xl border border-slate-200 p-5 shadow-xs">
         <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
@@ -137,6 +138,7 @@
             </a>
         </div>
     </div>
+    @endif
 
     <!-- 4. TABEL MONITORING STATUS PERJALANAN DINAS & KELENGKAPAN BERKAS -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -171,9 +173,19 @@
                     @forelse($trips as $t)
                     <tr class="hover:bg-slate-50/80 transition">
                         <!-- Nomor Surat -->
+                        <!-- Ganti bagian <td> Nomor Surat (sekitar baris 158-163) -->
                         <td class="py-3 px-4 font-bold text-slate-800 whitespace-nowrap">
-                            <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200 font-mono text-[11px]">
-                                {{ $t->nomor_surat }}
+                            @if($t->nomor_surat)
+                                <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200 font-mono text-[11px] block">
+                                    ST: {{ $t->nomor_surat }}
+                                </span>
+                            @else
+                                <span class="px-2 py-0.5 bg-amber-50 text-amber-800 rounded-md border border-amber-200 text-[10.5px] block">
+                                    ST Belum Terbit
+                                </span>
+                            @endif
+                            <span class="text-[10px] text-slate-400 font-normal mt-0.5 block">
+                                ND: {{ $t->nomor_nota_dinas ?? '-' }}
                             </span>
                         </td>
 
@@ -245,17 +257,19 @@
                                         <span>Kelola & SPJ</span>
                                     </a>
                                 @else
-                                    <!-- Aksi Khusus PPK / Kepegawaian: Detail Ringkasan -->
-                                    <a href="{{ route('trips.show', $t->id) }}" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold text-[11px] transition shadow-2xs flex items-center gap-1">
-                                        <i class="fa-solid fa-eye"></i>
-                                        <span>Detail</span>
+                                    <!-- Aksi Khusus PPK / Kepegawaian: Terbitkan ST & Cetak SPD -->
+                                    <a href="{{ route('trips.show', $t->id) }}" class="px-3 py-1.5 {{ $t->nomor_surat ? 'bg-sky-600 hover:bg-sky-700' : 'bg-amber-600 hover:bg-amber-700' }} text-white rounded-lg font-bold text-[11px] transition shadow-2xs flex items-center gap-1">
+                                        <i class="fa-solid {{ $t->nomor_surat ? 'fa-eye' : 'fa-stamp' }}"></i>
+                                        <span>{{ $t->nomor_surat ? 'Detail & SPD' : 'Terbitkan ST' }}</span>
                                     </a>
                                 @endif
 
-                                <!-- Tombol Cetak Surat Tugas -->
-                                <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition border border-slate-300" title="Cetak Surat Tugas">
-                                    <i class="fa-solid fa-print"></i> ST
-                                </a>
+                                <!-- Tombol Cetak Surat Tugas (Hanya aktif jika Nomor ST sudah diterbitkan) -->
+                                @if($t->nomor_surat)
+                                    <a href="{{ route('templates.print.st', $t->id) }}" target="_blank" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-[11px] transition border border-slate-300" title="Cetak Surat Tugas">
+                                        <i class="fa-solid fa-print"></i> ST
+                                    </a>
+                                @endif
                             </div>
                         </td>
                     </tr>

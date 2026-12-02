@@ -14,7 +14,7 @@ class ApprovalController extends Controller
     public function index()
     {
         $user = Auth::user();
-        if (!in_array($user->role, ['bendahara', 'admin'])) {
+        if (!in_array($user->role, ['bendahara', 'ppk', 'admin'])) {
             return redirect()->route('dashboard')->with('error', 'Akses khusus Bendahara Pengeluaran.');
         }
 
@@ -107,6 +107,7 @@ class ApprovalController extends Controller
     }
 
     // 3. Simpan RAB, Simpan Personil yang Ditugaskan & Terbitkan ST / SPD
+    // 3. Simpan RAB, Simpan Personil yang Ditugaskan & Terbitkan ST / SPD
     public function storeRabAndApprove(Request $request, $id)
     {
         if (Auth::user()->role !== 'bendahara') {
@@ -126,22 +127,32 @@ class ApprovalController extends Controller
         $totalTransport = (float) ($request->budget_transport ?? 0);
         $totalLainnya   = (float) ($request->budget_lainnya ?? 0);
 
-        $trip->status = 'Disetujui Bendahara';
+        // Pastikan status valid agar tetap tampil di semua menu cetak dokumen
+        if (in_array($trip->status, ['Menunggu Verifikasi Bendahara', 'Menunggu', 'Draft', null, ''])) {
+            $trip->status = 'Disetujui Bendahara';
+        }
         $trip->save();
 
-        // Format keterangan dengan mencantumkan perkalian hari
-        $descHotel = $request->desc_hotel ?: 'Biaya Penginapan / Hotel';
+        // Bersihkan suffix "(Rp ... x ... Hari)" lama agar tidak menumpuk saat diedit ulang
+        $cleanDescHotel = preg_replace('/\s*\(Rp\s*[\d\.,]+\s*x\s*\d+\s*Hari\)/i', '', $request->desc_hotel ?: 'Hotel / Penginapan Tempat Tugas');
+        $descHotel = trim($cleanDescHotel);
         if ($hotelPerHari > 0) {
             $descHotel .= " (Rp " . number_format($hotelPerHari, 0, ',', '.') . " x {$hari} Hari)";
         }
 
-        $descHarian = $request->desc_uang_harian ?: 'Uang Harian / Uang Saku & Konsumsi';
+        $cleanDescHarian = preg_replace('/\s*\(Rp\s*[\d\.,]+\s*x\s*\d+\s*Hari\)/i', '', $request->desc_uang_harian ?: 'Uang saku dan konsumsi harian sesuai SBM');
+        $descHarian = trim($cleanDescHarian);
         if ($harianPerHari > 0) {
             $descHarian .= " (Rp " . number_format($harianPerHari, 0, ',', '.') . " x {$hari} Hari)";
         }
 
-        // Hapus pos lama dan simpan pos baru
-        TripBudget::where('trip_id', $trip->id)->delete();
+        // Hapus pos RAB utama lama saja (jangan hapus item [DPR] jika sudah ada)
+        TripBudget::where('trip_id', $trip->id)
+            ->where(function ($q) {
+                $q->whereNull('keterangan')
+                  ->orWhere('keterangan', 'not like', '[DPR]%');
+            })
+            ->delete();
 
         $budgets = [
             [
@@ -161,7 +172,7 @@ class ApprovalController extends Controller
             ],
             [
                 'kategori'   => 'Lainnya',
-                'keterangan' => $request->desc_lainnya ?: 'Biaya Representasi / Tak Terduga',
+                'keterangan' => $request->desc_lainnya ?: 'Biaya representasi / tak terduga',
                 'nominal'    => $totalLainnya,
             ],
         ];
@@ -173,12 +184,34 @@ class ApprovalController extends Controller
                     'kategori'        => $b['kategori'],
                     'keterangan'      => $b['keterangan'],
                     'estimasi_biaya'  => $b['nominal'],
-                    'realisasi_biaya' => 0,
+                    'realisasi_biaya' => $b['nominal'],
                 ]);
             }
         }
 
         return redirect()->route('approvals.show', $trip->id)
-            ->with('success', "RAB berhasil ditetapkan dan dihitung otomatis berdasarkan durasi {$hari} hari. Dokumen siap dicetak.");
+            ->with('success', "RAB berhasil diperbarui ({$hari} hari) dan otomatis disesuaikan ke seluruh lampiran SPP.");
+    }
+    public function terbitkanSuratTugas(Request $request, $id)
+    {
+        if (!in_array(Auth::user()->role, ['ppk', 'admin'])) {
+            abort(403, 'Hanya bagian Kepegawaian yang berwenang menerbitkan Surat Tugas.');
+        }
+
+        $trip = Trip::findOrFail($id);
+        $tahun = date('Y');
+
+        // Bisa input manual nomor ST, atau otomatis berurutan jika dikosongkan
+        $nomorSt = trim((string) $request->input('nomor_surat'));
+        if (empty($nomorSt)) {
+            $urutSt = Trip::whereNotNull('nomor_surat')->whereYear('created_at', $tahun)->count() + 1;
+            $nomorSt = "W.24-UM.01.01-" . str_pad($urutSt, 3, '0', STR_PAD_LEFT) . " TAHUN {$tahun}";
+        }
+
+        $trip->nomor_surat = $nomorSt;
+        $trip->save();
+
+        return redirect()->route('approvals.show', $trip->id)
+            ->with('success', "Surat Tugas resmi berhasil diterbitkan dengan Nomor: {$nomorSt}");
     }
 }

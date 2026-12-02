@@ -45,6 +45,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{id}', [ApprovalController::class, 'show'])->name('show');
         Route::post('/{id}/store-rab', [ApprovalController::class, 'storeRabAndApprove'])->name('store.rab');
         Route::post('/{id}/store-spj', [ApprovalController::class, 'storeSpjPostTrip'])->name('store.spj');
+        Route::post('/{id}/terbitkan-st', [ApprovalController::class, 'terbitkanSuratTugas'])->name('terbitkan_st');
     });
 
     // Galeri Template & Pencetakan Dokumen Resmi (ST, SPD, Nota Dinas, dll.)

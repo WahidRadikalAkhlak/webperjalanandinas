@@ -8,12 +8,18 @@
 <div class="space-y-6 max-w-6xl">
 
     <!-- Header Ringkasan & Status -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+    <div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 uppercase tracking-wider">
-                    {{ $trip->nomor_surat }}
+                <!-- Badge Nomor Nota Dinas -->
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                    ND: {{ $trip->nomor_nota_dinas ?? '-' }}
                 </span>
+
+                <!-- Badge Nomor Surat Tugas -->
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $trip->nomor_surat ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800' }} uppercase tracking-wider">
+                    ST: {{ $trip->nomor_surat ?? 'Belum Diterbitkan' }}
+                </span>
+
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
                     @if($trip->dynamic_status === 'Akan Datang') bg-purple-100 text-purple-800
                     @elseif($trip->dynamic_status === 'Berlangsung') bg-sky-100 text-sky-800
@@ -318,13 +324,36 @@
                     Pratinjau Dokumen Resmi
                 </h4>
 
-                <!-- 1 Surat Tugas Gabungan (Memuat Seluruh Anggota) -->
-                <div>
-                    <span class="text-[11px] font-bold text-slate-600 uppercase block mb-1.5">Surat Tugas Resmi:</span>
-                    <a href="{{ route('templates.print.st', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs rounded-xl transition flex items-center justify-between border border-sky-200 shadow-2xs">
-                        <span class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-sky-600"></i> Surat Tugas Gabungan (ST)</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                    </a>
+                <!-- 1. Penerbitan & Cetak Surat Tugas Gabungan (Kepegawaian / PPK) -->
+                <div class="space-y-2.5">
+                    <span class="text-[11px] font-bold text-slate-600 uppercase block">Surat Tugas Resmi:</span>
+
+                    @if(in_array(auth()->user()->role, ['ppk', 'admin']))
+                        <form method="POST" action="{{ route('approvals.terbitkan_st', $trip->id) }}" class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                            @csrf
+                            <label class="block text-[11px] font-bold text-slate-700">
+                                Nomor Surat Tugas (ST)
+                            </label>
+                            <input type="text" name="nomor_surat" value="{{ $trip->nomor_surat }}"
+                                   placeholder="Kosongkan untuk nomor ST otomatis"
+                                   class="w-full text-xs px-2.5 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <button type="submit" class="w-full py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-lg transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-stamp"></i>
+                                <span>{{ $trip->nomor_surat ? 'Perbarui Nomor ST' : 'Terbitkan Nomor ST' }}</span>
+                            </button>
+                        </form>
+                    @endif
+
+                    @if($trip->nomor_surat)
+                        <a href="{{ route('templates.print.st', $trip->id) }}" target="_blank" class="w-full py-2.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs rounded-xl transition flex items-center justify-between border border-emerald-200 shadow-2xs">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-emerald-600"></i> Cetak Surat Tugas (ST)</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    @else
+                        <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-800 text-center">
+                            Nomor Surat Tugas belum diterbitkan oleh Kepegawaian.
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Lembar SPD Terpisah Masing-masing Pegawai (1 Orang 1 SPD) -->

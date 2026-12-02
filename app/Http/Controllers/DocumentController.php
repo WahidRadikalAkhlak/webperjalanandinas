@@ -12,6 +12,14 @@ use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
+    // Helper: Ambil pos RAB utama saja (mengecualikan item [DPR])
+    private function getMainBudgets($trip)
+    {
+        return $trip->budgets->filter(function ($b) {
+            return !str_starts_with((string) $b->keterangan, '[DPR]');
+        });
+    }
+
     // 1. Halaman Galeri Dokumen
     public function index()
     {
@@ -122,7 +130,7 @@ class DocumentController extends Controller
             $pelaksana = Employee::find($memberIds[0]);
         }
 
-        $nominal = $trip->budgets->sum('estimasi_biaya');
+        $nominal = $this->getMainBudgets($trip)->sum('estimasi_biaya');
         $terbilang = $this->terbilangRupiah($nominal);
 
         $bendahara = User::where('role', 'bendahara')->first()
@@ -143,10 +151,11 @@ class DocumentController extends Controller
         $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
         $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
 
-        $transportBudget = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'transportasi');
-        $hotelBudget     = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'penginapan');
-        $harianBudget    = $trip->budgets->first(fn($b) => in_array(strtolower(trim($b->kategori)), ['uang harian', 'uang_harian', 'harian']));
-        $lainnyaBudget   = $trip->budgets->first(fn($b) => strtolower(trim($b->kategori)) === 'lainnya');
+        $mainBudgets     = $this->getMainBudgets($trip);
+        $transportBudget = $mainBudgets->first(fn($b) => strtolower(trim($b->kategori)) === 'transportasi');
+        $hotelBudget     = $mainBudgets->first(fn($b) => strtolower(trim($b->kategori)) === 'penginapan');
+        $harianBudget    = $mainBudgets->first(fn($b) => in_array(strtolower(trim($b->kategori)), ['uang harian', 'uang_harian', 'harian']));
+        $lainnyaBudget   = $mainBudgets->first(fn($b) => strtolower(trim($b->kategori)) === 'lainnya');
 
         $transport = $transportBudget->estimasi_biaya ?? 0;
         $hotel     = $hotelBudget->estimasi_biaya ?? 0;
@@ -184,14 +193,13 @@ class DocumentController extends Controller
     }
 
     // 7. Cetak SPTJM
-    // 7. Cetak SPTJM
     public function printSptjm(Request $request, $id = null)
     {
         $trip = $id
             ? Trip::with(['budgets', 'user'])->findOrFail($id)
             : Trip::with(['budgets', 'user'])->latest()->first();
 
-        $totalBiaya = $trip->budgets->sum('estimasi_biaya');
+        $totalBiaya = $this->getMainBudgets($trip)->sum('estimasi_biaya');
 
         $angkaHari = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh"];
         $durasiHari = (int) ($trip->jumlah_hari ?: 1);
@@ -201,7 +209,6 @@ class DocumentController extends Controller
             ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true))
             : [];
 
-        // Ambil semua pelaksana yang ikut dalam Perjadin ini
         $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
 
         $employeeId = $request->input('employee_id');
@@ -233,7 +240,7 @@ class DocumentController extends Controller
             return redirect()->route('templates.index')->with('error', 'Belum ada perjalanan dinas.');
         }
 
-        $budgets = $trip->budgets;
+        $budgets = $this->getMainBudgets($trip);
         $totalBiaya = $budgets->sum('estimasi_biaya');
 
         $bendahara = User::where('role', 'bendahara')->first()
@@ -337,7 +344,8 @@ class DocumentController extends Controller
                 if ($selectedPos !== null) {
                     $isChecked = in_array((string)$b->id, (array)$selectedPos);
                 } else {
-                    $isChecked = in_array(strtolower($b->kategori), ['uang harian', 'lainnya']);
+                    $isChecked = in_array(strtolower($b->kategori), ['uang harian', 'lainnya'])
+                        || str_starts_with((string) $b->keterangan, '[DPR]');
                 }
 
                 if ($isChecked) {
@@ -347,7 +355,7 @@ class DocumentController extends Controller
                 $posBudgets[] = (object) [
                     'id'         => $b->id,
                     'kategori'   => $b->kategori,
-                    'keterangan' => $b->keterangan ?: $b->kategori,
+                    'keterangan' => str_replace('[DPR] ', '', $b->keterangan ?: $b->kategori),
                     'nominal'    => $nominal,
                     'is_checked' => $isChecked,
                 ];
@@ -516,7 +524,7 @@ class DocumentController extends Controller
         $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
         $totalPersonil = count($personilList) > 0 ? count($personilList) : 1;
 
-        $biayaPerOrang = $trip->budgets->sum('estimasi_biaya');
+        $biayaPerOrang = $this->getMainBudgets($trip)->sum('estimasi_biaya');
         $grandTotalTrip = $biayaPerOrang * $totalPersonil;
 
         $ppk = User::where('role', 'ppk')->first()

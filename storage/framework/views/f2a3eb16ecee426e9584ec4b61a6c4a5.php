@@ -29,6 +29,15 @@
     <form action="<?php echo e(route('trips.store')); ?>" method="POST" enctype="multipart/form-data" class="space-y-6">
         <?php echo csrf_field(); ?>
 
+        <!-- TAMBAHKAN BLOK INI: Nomor Nota Dinas (Manual / Otomatis) -->
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Nota Dinas (Opsional)</label>
+            <input type="text" name="nomor_nota_dinas" value="<?php echo e(old('nomor_nota_dinas')); ?>"
+                   placeholder="Kosongkan untuk nomor urut otomatis (Contoh: W.24-UM.01.01-001 TAHUN 2026)"
+                   class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+            <span class="text-[11px] text-slate-400 mt-1 block">Jika dikosongkan, sistem akan otomatis membuat nomor urut berurutan berdasarkan tahun pengajuan.</span>
+        </div>
+
         <!-- Bidang / Divisi Pelaksana -->
         <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Bidang / Subbidang Pemohon *</label>

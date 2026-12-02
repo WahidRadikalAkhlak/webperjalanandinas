@@ -44,8 +44,13 @@ class TripController extends Controller
 
         $user = Auth::user();
         $tahun = date('Y');
-        $nomorUrut = rand(100, 999);
-        $nomorSurat = "W.24-UM.01.01-{$nomorUrut} TAHUN {$tahun}";
+
+        // 1. Nomor Nota Dinas: manual jika diisi di form, otomatis berurutan jika kosong
+        $nomorNotaDinas = $request->input('nomor_nota_dinas');
+        if (empty($nomorNotaDinas)) {
+            $urutNota = Trip::whereYear('created_at', $tahun)->count() + 1;
+            $nomorNotaDinas = "W.24-UM.01.01-" . str_pad($urutNota, 3, '0', STR_PAD_LEFT) . " TAHUN {$tahun}";
+        }
 
         $tgl1 = new \DateTime($request->tanggal_berangkat);
         $tgl2 = new \DateTime($request->tanggal_kembali);
@@ -54,7 +59,8 @@ class TripController extends Controller
         $pathNota = $request->file('dokumen_nota_dinas')->store('nota_dinas', 'public');
 
         $trip = Trip::create([
-            'nomor_surat'       => $nomorSurat,
+            'nomor_nota_dinas'  => $nomorNotaDinas, // Nomor Nota Dinas
+            'nomor_surat'       => null,            // Kosong, menunggu penerbitan Surat Tugas
             'user_id'           => $user->id,
             'maksud_tujuan'     => $request->maksud_tujuan,
             'bidang_tujuan'     => $request->bidang_tujuan,
@@ -73,14 +79,14 @@ class TripController extends Controller
 
         TripDocument::create([
             'trip_id'        => $trip->id,
-            'jenis_dokumen'  => 'Surat Tugas',
-            'nomor_dokumen'  => '[Nota Dinas] ' . $request->file('dokumen_nota_dinas')->getClientOriginalName(),
+            'jenis_dokumen'  => 'Nota Dinas',
+            'nomor_dokumen'  => "[{$nomorNotaDinas}] " . $request->file('dokumen_nota_dinas')->getClientOriginalName(),
             'file_path'      => $pathNota,
             'tanggal_terbit' => now()->toDateString(),
         ]);
 
         return redirect()->route('dashboard')
-            ->with('success', "Pengajuan Perjadin {$trip->nomor_surat} beserta Nota Dinas berhasil terkirim ke Bendahara Pengeluaran.");
+            ->with('success', "Pengajuan Perjadin ({$nomorNotaDinas}) berhasil terkirim ke Bendahara Pengeluaran.");
     }
 
     // Detail Pengajuan Perjalanan Dinas
