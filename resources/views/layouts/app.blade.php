@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <!-- Profil Singkat Pengguna (PPK / Bendahara) -->
+        <!-- Profil Singkat Pengguna (Admin / PPK / Bendahara) -->
         <div class="p-4 border-b border-slate-800/80 bg-slate-900/50 flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-700 border border-slate-600/50 flex items-center justify-center font-bold text-sky-400 text-sm shrink-0 shadow-inner">
                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
@@ -63,7 +63,7 @@
                 <span class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Pelaksanaan Perjadin</span>
 
                 <!-- Khusus PPK / Kepegawaian -->
-                @if(auth()->user()->role === 'ppk')
+                @if(Auth::user()->role === 'ppk')
                 <a href="{{ route('trips.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('trips.create') ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-800/70' }} transition">
                     <i class="fa-solid fa-paper-plane w-4 text-center {{ request()->routeIs('trips.create') ? 'text-white' : 'text-slate-400' }}"></i>
                     <span>Ajukan Perjadin</span>
@@ -71,7 +71,7 @@
                 @endif
 
                 <!-- Khusus Bendahara Pengeluaran (Verifikasi Ajuan & Input RAB) -->
-                @if(auth()->user()->role === 'bendahara')
+                @if(Auth::user()->role === 'bendahara')
                 <a href="{{ route('approvals.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('approvals.*') ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-800/70' }} transition">
                     <i class="fa-solid fa-file-invoice-dollar w-4 text-center {{ request()->routeIs('approvals.*') ? 'text-white' : 'text-slate-400' }}"></i>
                     <span>Daftar Ajuan Perjadin</span>
@@ -87,6 +87,17 @@
                     <span>Template Dokumen</span>
                 </a>
             </div>
+
+            <!-- Grup Menu: Administrasi Sistem -->
+            @if(in_array(Auth::user()->role, ['admin', 'ppk']))
+            <div class="space-y-1">
+                <span class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Administrasi</span>
+                <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold {{ request()->routeIs('users.*') ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-800/70' }} transition">
+                    <i class="fa-solid fa-users-gear w-4 text-center {{ request()->routeIs('users.*') ? 'text-white' : 'text-slate-400' }}"></i>
+                    <span>Manajemen User</span>
+                </a>
+            </div>
+            @endif
 
         </div>
 
@@ -118,11 +129,17 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <!-- Badge Role Akun -->
-                <span class="text-[11px] px-3 py-1 rounded-full font-bold uppercase tracking-wider
-                    {{ Auth::user()->role === 'ppk' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' }}">
-                    <i class="fa-solid {{ Auth::user()->role === 'ppk' ? 'fa-user-tie' : 'fa-coins' }} mr-1"></i>
-                    {{ Auth::user()->role === 'ppk' ? 'PPK / Kepegawaian' : 'Bendahara Pengeluaran' }}
+                @php
+                    $roleBadge = match(Auth::user()->role) {
+                        'admin'     => ['class' => 'bg-amber-100 text-amber-800 border border-amber-200', 'icon' => 'fa-shield-halved', 'label' => 'Administrator'],
+                        'ppk'       => ['class' => 'bg-indigo-100 text-indigo-800 border border-indigo-200', 'icon' => 'fa-user-tie', 'label' => 'PPK / Kepegawaian'],
+                        'bendahara' => ['class' => 'bg-emerald-100 text-emerald-800 border border-emerald-200', 'icon' => 'fa-coins', 'label' => 'Bendahara Pengeluaran'],
+                        default     => ['class' => 'bg-slate-100 text-slate-700 border border-slate-200', 'icon' => 'fa-user', 'label' => strtoupper(Auth::user()->role)],
+                    };
+                @endphp
+                <span class="text-[11px] px-3 py-1 rounded-full font-bold uppercase tracking-wider {{ $roleBadge['class'] }}">
+                    <i class="fa-solid {{ $roleBadge['icon'] }} mr-1"></i>
+                    {{ $roleBadge['label'] }}
                 </span>
 
                 <span class="text-xs text-slate-400 font-medium hidden sm:inline">&bull; Kanwil Sulawesi Tengah</span>
@@ -149,5 +166,6 @@
         </main>
     </div>
 
+    @stack('scripts')
 </body>
 </html>
