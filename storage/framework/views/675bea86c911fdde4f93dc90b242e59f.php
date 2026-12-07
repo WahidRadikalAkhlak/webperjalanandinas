@@ -1,6 +1,6 @@
 <?php $__env->startSection('title', 'Daftar Ajuan Perjadin'); ?>
 <?php $__env->startSection('page_title', 'Daftar Ajuan Perjalanan Dinas'); ?>
-<?php $__env->startSection('page_subtitle', 'Kelola ajuan perjadin dari Kepegawaian (PPK), tetapkan RAB, dan terbitkan Surat Tugas serta SPD'); ?>
+<?php $__env->startSection('page_subtitle', 'Kelola ajuan perjadin dari Kepegawaian (PPK), tetapkan RAB sementara maupun final, dan kelola dokumen SPP/SPJ'); ?>
 
 <?php $__env->startSection('content'); ?>
 <div class="space-y-6 max-w-6xl" x-data="{ tab: 'belum' }">
@@ -27,7 +27,7 @@
                 <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800">
                     Ajuan Menunggu Verifikasi & Penetapan Anggaran
                 </h4>
-                <p class="text-[11px] text-slate-500">Periksa dokumen Nota Dinas dan tentukan anggaran biaya perjalanan dinas.</p>
+                <p class="text-[11px] text-slate-500">Anda dapat langsung menyetujui ajuan dengan RAB sementara atau menyesuaikan rincian RAB terlebih dahulu.</p>
             </div>
             <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">
                 <?php echo e($belumDisetujui->count()); ?> Menunggu
@@ -49,8 +49,14 @@
                     <?php $__empty_1 = true; $__currentLoopData = $belumDisetujui; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                     <tr class="hover:bg-slate-50/50 transition">
                         <td class="py-3.5 px-4">
-                            <strong class="text-slate-900 block font-bold"><?php echo e($t->nomor_surat); ?></strong>
-                            <span class="text-slate-500 line-clamp-1"><?php echo e($t->maksud_tujuan); ?></span>
+                            <strong class="text-slate-900 block font-bold">
+                                <?php echo e($t->nomor_surat ?? ($t->nomor_nota_dinas ?? '-')); ?>
+
+                            </strong>
+                            <?php if($t->nomor_surat && $t->nomor_nota_dinas): ?>
+                                <span class="text-[10px] text-slate-400 block">ND: <?php echo e($t->nomor_nota_dinas); ?></span>
+                            <?php endif; ?>
+                            <span class="text-slate-500 line-clamp-1 mt-0.5"><?php echo e($t->maksud_tujuan); ?></span>
                         </td>
                         <td class="py-3.5 px-4">
                             <span class="font-bold text-slate-700 block"><?php echo e($t->tujuan_kota); ?></span>
@@ -66,11 +72,21 @@
 
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 text-center">
-                            <a href="<?php echo e(route('approvals.show', $t->id)); ?>" class="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition inline-flex items-center gap-1.5 shadow-2xs">
-                                <i class="fa-solid fa-calculator"></i>
-                                <span>Input RAB & Terbitkan ST/SPD</span>
-                            </a>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <form action="<?php echo e(route('approvals.quick_approve', $t->id)); ?>" method="POST" class="inline">
+                                    <?php echo csrf_field(); ?>
+                                    <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition inline-flex items-center gap-1.5 shadow-2xs" title="Setujui langsung dengan nominal RAB sementara">
+                                        <i class="fa-solid fa-check"></i>
+                                        <span>Setujui Langsung</span>
+                                    </button>
+                                </form>
+
+                                <a href="<?php echo e(route('approvals.show', $t->id)); ?>" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition inline-flex items-center gap-1.5 shadow-2xs">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>Sesuaikan RAB</span>
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
@@ -92,7 +108,7 @@
                 <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800">
                     Riwayat Ajuan yang Telah Disetujui Bendahara
                 </h4>
-                <p class="text-[11px] text-slate-500">Daftar perjalanan dinas dengan RAB yang telah ditetapkan dan ST/SPD siap cetak.</p>
+                <p class="text-[11px] text-slate-500">Daftar perjalanan dinas yang telah disetujui. Klik <strong>Sesuaikan RAB / SPJ</strong> jika ingin mengubah nominal pasca-kegiatan.</p>
             </div>
             <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
                 <?php echo e($sudahDisetujui->count()); ?> Disetujui
@@ -105,24 +121,33 @@
                     <tr>
                         <th class="py-3.5 px-4">Nomor Surat & Maksud</th>
                         <th class="py-3.5 px-4">Tujuan & Jadwal</th>
-                        <th class="py-3.5 px-4">Total RAB</th>
+                        <th class="py-3.5 px-4">Total RAB (Per Orang)</th>
                         <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-center">Cetak Dokumen</th>
+                        <th class="py-3.5 px-4 text-center">Cetak & Penyesuaian</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     <?php $__empty_1 = true; $__currentLoopData = $sudahDisetujui; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <?php
+                        $totalRabUtama = $t->budgets->filter(fn($b) => !str_starts_with((string) $b->keterangan, '[DPR]'))->sum('estimasi_biaya');
+                    ?>
                     <tr class="hover:bg-slate-50/50 transition">
                         <td class="py-3.5 px-4">
-                            <strong class="text-slate-900 block font-bold"><?php echo e($t->nomor_surat); ?></strong>
-                            <span class="text-slate-500 line-clamp-1"><?php echo e($t->maksud_tujuan); ?></span>
+                            <strong class="text-slate-900 block font-bold">
+                                <?php echo e($t->nomor_surat ?? ($t->nomor_nota_dinas ?? '-')); ?>
+
+                            </strong>
+                            <?php if($t->nomor_surat && $t->nomor_nota_dinas): ?>
+                                <span class="text-[10px] text-slate-400 block">ND: <?php echo e($t->nomor_nota_dinas); ?></span>
+                            <?php endif; ?>
+                            <span class="text-slate-500 line-clamp-1 mt-0.5"><?php echo e($t->maksud_tujuan); ?></span>
                         </td>
                         <td class="py-3.5 px-4">
                             <span class="font-bold text-slate-700 block"><?php echo e($t->tujuan_kota); ?></span>
                             <span class="text-slate-400 text-[11px]"><?php echo e($t->tanggal_berangkat); ?> s/d <?php echo e($t->tanggal_kembali); ?></span>
                         </td>
                         <td class="py-3.5 px-4 font-bold text-emerald-700">
-                            Rp <?php echo e(number_format($t->budgets->sum('estimasi_biaya'), 0, ',', '.')); ?>
+                            Rp <?php echo e(number_format($totalRabUtama, 0, ',', '.')); ?>
 
                         </td>
                         <td class="py-3.5 px-4 text-center">
@@ -132,11 +157,13 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-center space-x-1.5 whitespace-nowrap">
-                            <a href="<?php echo e(route('templates.print.st', $t->id)); ?>" target="_blank" class="px-2.5 py-1 bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold rounded-lg text-[11px] border border-sky-200">
-                                <i class="fa-solid fa-print mr-1"></i>ST Gabungan
-                            </a>
-                            <a href="<?php echo e(route('approvals.show', $t->id)); ?>" class="px-2.5 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold rounded-lg text-[11px]">
-                                <i class="fa-solid fa-folder-open mr-1"></i>SPD Personil
+                            <?php if($t->nomor_surat): ?>
+                                <a href="<?php echo e(route('templates.print.st', $t->id)); ?>" target="_blank" class="px-2.5 py-1 bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold rounded-lg text-[11px] border border-sky-200">
+                                    <i class="fa-solid fa-print mr-1"></i>ST
+                                </a>
+                            <?php endif; ?>
+                            <a href="<?php echo e(route('approvals.show', $t->id)); ?>" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold rounded-lg text-[11px] border border-indigo-200">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i>Sesuaikan RAB / SPP
                             </a>
                         </td>
                     </tr>

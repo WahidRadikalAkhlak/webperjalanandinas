@@ -11,8 +11,17 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    private function authorizeAccess(): void
+    {
+        if (!in_array(Auth::user()->role, ['admin', 'ppk', 'bendahara'])) {
+            abort(403, 'Anda tidak memiliki hak akses ke halaman Manajemen User.');
+        }
+    }
+
     public function index(Request $request)
     {
+        $this->authorizeAccess();
+
         $query = User::query();
 
         if ($request->filled('search')) {
@@ -50,6 +59,8 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeAccess();
+
         $validated = $request->validate([
             'nip'        => ['required', 'string', 'max:50', 'unique:users,nip'],
             'name'       => ['required', 'string', 'max:255'],
@@ -77,6 +88,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        $this->authorizeAccess();
+
         $validated = $request->validate([
             'nip'        => ['required', 'string', 'max:50', Rule::unique('users', 'nip')->ignore($user->id)],
             'name'       => ['required', 'string', 'max:255'],
@@ -112,6 +125,8 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        $this->authorizeAccess();
+
         if ($user->id === Auth::id()) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }

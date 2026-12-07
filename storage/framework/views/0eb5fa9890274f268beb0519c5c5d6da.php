@@ -6,7 +6,8 @@
 <div class="space-y-6 max-w-6xl">
 
     <!-- Header Ringkasan & Status -->
-    <div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
                 <!-- Badge Nomor Nota Dinas -->
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
@@ -22,10 +23,10 @@
 
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
                     <?php if($trip->dynamic_status === 'Akan Datang'): ?> bg-purple-100 text-purple-800
-                    <?php elseif($trip->dynamic_status === 'Berlangsung'): ?> bg-sky-100 text-sky-800
-                    <?php elseif(str_contains($trip->dynamic_status, 'Menunggu Upload Dokumen') || $trip->dynamic_status === 'Menunggu Berkas SPJ'): ?> bg-amber-100 text-amber-800
+                    <?php elseif($trip->dynamic_status === 'Berlangsung' || $trip->dynamic_status === 'Sedang Berlangsung'): ?> bg-sky-100 text-sky-800
+                    <?php elseif(str_contains($trip->dynamic_status, 'Menunggu Upload Dokumen') || $trip->dynamic_status === 'Menunggu Berkas SPJ' || $trip->dynamic_status === 'Perlu SPJ Pasca-Dinas'): ?> bg-amber-100 text-amber-800
                     <?php elseif($trip->dynamic_status === 'Menunggu Persetujuan Atasan'): ?> bg-blue-100 text-blue-800
-                    <?php elseif($trip->dynamic_status === 'Selesai'): ?> bg-emerald-100 text-emerald-800
+                    <?php elseif(str_contains($trip->dynamic_status, 'Selesai')): ?> bg-emerald-100 text-emerald-800
                     <?php elseif(str_contains(strtolower($trip->dynamic_status), 'revisi')): ?> bg-rose-100 text-rose-800
                     <?php else: ?> bg-slate-100 text-slate-800 <?php endif; ?>">
                     Status: <?php echo e($trip->dynamic_status); ?>
@@ -39,7 +40,7 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 shrink-0">
             <a href="<?php echo e(route('dashboard')); ?>" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
                 &larr; Kembali ke Dashboard
             </a>
@@ -147,7 +148,7 @@
     </div>
 
     <!-- 4. Penugasan Telah Tuntas Selesai -->
-    <?php elseif($trip->dynamic_status === 'Selesai'): ?>
+    <?php elseif(str_contains($trip->dynamic_status, 'Selesai')): ?>
     <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between text-xs text-emerald-800">
         <div class="flex items-center gap-2">
             <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
@@ -233,12 +234,15 @@
             </div>
 
             <!-- 3. Rencana Anggaran Biaya (RAB) -->
+            <?php
+                $mainBudgets = $trip->budgets->filter(fn($b) => !str_starts_with((string) $b->keterangan, '[DPR]'));
+            ?>
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
                 <div class="flex justify-between items-center border-b border-slate-100 pb-2">
                     <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider">
-                        3. Usulan Rencana Anggaran Biaya (RAB)
+                        3. Rencana Anggaran Biaya (RAB Per Orang)
                     </h4>
-                    <span class="text-xs font-bold text-emerald-700">Total: Rp <?php echo e(number_format($trip->budgets->sum('estimasi_biaya'), 0, ',', '.')); ?></span>
+                    <span class="text-xs font-bold text-emerald-700">Total: Rp <?php echo e(number_format($mainBudgets->sum('estimasi_biaya'), 0, ',', '.')); ?></span>
                 </div>
                 <table class="w-full text-xs text-left">
                     <thead>
@@ -249,7 +253,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50">
-                        <?php $__empty_1 = true; $__currentLoopData = $trip->budgets; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $b): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                        <?php $__empty_1 = true; $__currentLoopData = $mainBudgets; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $b): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <tr>
                             <td class="py-2.5 font-bold text-slate-700"><?php echo e($b->kategori); ?></td>
                             <td class="py-2.5 text-slate-500"><?php echo e($b->keterangan); ?></td>
@@ -276,7 +280,6 @@
                 </h4>
 
                 <?php
-                    // Ambil dokumen nota dinas pengajuan (cukup 1 berkas)
                     $notaDinasDoc = $trip->documents->first(function($doc) {
                         return str_contains(strtolower($doc->nomor_dokumen ?? ''), 'nota dinas')
                             || str_contains(strtolower($doc->jenis_dokumen ?? ''), 'nota dinas');
@@ -388,9 +391,14 @@
                     <?php endif; ?>
                 </div>
 
-                <!-- Dokumen Pasca-Dinas / SPJ Rampung -->
+                <!-- Dokumen Pasca-Dinas / SPJ Rampung & Keuangan -->
                 <div class="pt-2 border-t border-slate-100 space-y-2">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Dokumen SPJ Rampung :</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Dokumen SPJ & Keuangan :</span>
+
+                    <a href="<?php echo e(route('templates.print.spp', $trip->id)); ?>" target="_blank" class="w-full py-2 px-3 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl transition flex items-center justify-between border border-blue-200">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-file-invoice-dollar text-blue-600"></i> Surat Permintaan Pembayaran (SPP)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
 
                     <a href="<?php echo e(route('templates.print.dpr', $trip->id)); ?>" target="_blank" class="w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs rounded-xl transition flex items-center justify-between border border-amber-200">
                         <span class="flex items-center gap-2"><i class="fa-solid fa-file-invoice text-amber-600"></i> Daftar Pengeluaran Riil (DPR)</span>

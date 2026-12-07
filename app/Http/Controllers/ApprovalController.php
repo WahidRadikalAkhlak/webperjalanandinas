@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Trip;
 use App\Models\TripBudget;
 use App\Models\Employee;
+use App\Models\User;
+use App\Models\TripDocument;
 use Illuminate\Support\Facades\Auth;
 
 class ApprovalController extends Controller
@@ -44,6 +46,8 @@ class ApprovalController extends Controller
         }
 
         $request->validate([
+            'file_visum.*'       => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file_kuitansi.*'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_rincian.*'     => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_sptjm.*'       => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_laporan.*'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
@@ -53,6 +57,8 @@ class ApprovalController extends Controller
         $trip = Trip::findOrFail($id);
 
         $uploadCategories = [
+            'file_visum'       => '[Visum SPD]',
+            'file_kuitansi'    => '[Kuitansi Riil]',
             'file_rincian'     => '[Rincian Biaya Riil]',
             'file_sptjm'       => '[SPTJM]',
             'file_laporan'     => '[Laporan Hasil Kegiatan]',
@@ -64,7 +70,7 @@ class ApprovalController extends Controller
                 $files = is_array($request->file($inputName)) ? $request->file($inputName) : [$request->file($inputName)];
                 foreach ($files as $file) {
                     $path = $file->store('spj_documents', 'public');
-                    \App\Models\TripDocument::create([
+                    TripDocument::create([
                         'trip_id'        => $trip->id,
                         'jenis_dokumen'  => 'Surat Tugas',
                         'nomor_dokumen'  => "{$prefixTitle} " . $file->getClientOriginalName(),
@@ -84,7 +90,7 @@ class ApprovalController extends Controller
             ->with('success', 'Dokumen SPJ pasca-perjalanan dinas berhasil disimpan.');
     }
 
-    // 2. Detail Pengajuan: Form Input RAB & Pemilihan Personil Terbitan Dokumen
+    // 2. Detail Pengajuan: Form Input RAB & Pemilihan PPK / Personil
     public function show($id)
     {
         $user = Auth::user();
@@ -97,17 +103,24 @@ class ApprovalController extends Controller
         // Ambil data personil dari tabel employees
         $allEmployees = Employee::orderBy('name', 'asc')->get();
 
+        // Ambil daftar pejabat PPK dari tabel users
+        $ppkList = User::where('role', 'ppk')
+            ->orWhere('jabatan', 'like', '%Pejabat Pembuat Komitmen%')
+            ->orderBy('name', 'asc')
+            ->get();
+
         // Dekode personil yang sudah terdaftar pada trip jika ada
-        $selectedMemberIds = $trip->member_ids ? json_decode($trip->member_ids, true) : [];
+        $selectedMemberIds = $trip->member_ids
+            ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true))
+            : [];
         if (empty($selectedMemberIds) && $trip->members) {
             $selectedMemberIds = $trip->members->pluck('user_id')->toArray();
         }
 
-        return view('approvals.show', compact('trip', 'allEmployees', 'selectedMemberIds'));
+        return view('approvals.show', compact('trip', 'allEmployees', 'selectedMemberIds', 'ppkList'));
     }
 
-    // 3. Simpan RAB, Simpan Personil yang Ditugaskan & Terbitkan ST / SPD
-    // 3. Simpan RAB, Simpan Personil yang Ditugaskan & Terbitkan ST / SPD
+    // 3. Simpan / Sesuaikan RAB (Sementara maupun Final Pasca-Perjadin)
     public function storeRabAndApprove(Request $request, $id)
     {
         if (Auth::user()->role !== 'bendahara') {
@@ -117,23 +130,26 @@ class ApprovalController extends Controller
         $trip = Trip::findOrFail($id);
         $hari = (int) ($trip->jumlah_hari ?: 1);
 
-        // Hitung nominal: jika diinput per hari, kalikan dengan durasi hari
-        $hotelPerHari  = (float) ($request->hotel_per_hari ?? 0);
-        $totalHotel    = $hotelPerHari > 0 ? ($hotelPerHari * $hari) : (float) ($request->budget_hotel ?? 0);
+        $hotelPerHari   = (float) ($request->hotel_per_hari ?? 0);
+        $totalHotel     = $hotelPerHari > 0 ? ($hotelPerHari * $hari) : (float) ($request->budget_hotel ?? 0);
 
-        $harianPerHari = (float) ($request->uang_harian_per_hari ?? 0);
-        $totalHarian   = $harianPerHari > 0 ? ($harianPerHari * $hari) : (float) ($request->budget_uang_harian ?? 0);
+        $harianPerHari  = (float) ($request->uang_harian_per_hari ?? 0);
+        $totalHarian    = $harianPerHari > 0 ? ($harianPerHari * $hari) : (float) ($request->budget_uang_harian ?? 0);
 
         $totalTransport = (float) ($request->budget_transport ?? 0);
         $totalLainnya   = (float) ($request->budget_lainnya ?? 0);
 
-        // Pastikan status valid agar tetap tampil di semua menu cetak dokumen
+        // Set status disetujui jika masih menunggu verifikasi
         if (in_array($trip->status, ['Menunggu Verifikasi Bendahara', 'Menunggu', 'Draft', null, ''])) {
             $trip->status = 'Disetujui Bendahara';
         }
+
+        if ($request->filled('ppk_id')) {
+            $trip->ppk_id = $request->ppk_id;
+        }
         $trip->save();
 
-        // Bersihkan suffix "(Rp ... x ... Hari)" lama agar tidak menumpuk saat diedit ulang
+        // Bersihkan suffix lama agar tidak menumpuk saat disesuaikan ulang
         $cleanDescHotel = preg_replace('/\s*\(Rp\s*[\d\.,]+\s*x\s*\d+\s*Hari\)/i', '', $request->desc_hotel ?: 'Hotel / Penginapan Tempat Tugas');
         $descHotel = trim($cleanDescHotel);
         if ($hotelPerHari > 0) {
@@ -146,7 +162,7 @@ class ApprovalController extends Controller
             $descHarian .= " (Rp " . number_format($harianPerHari, 0, ',', '.') . " x {$hari} Hari)";
         }
 
-        // Hapus pos RAB utama lama saja (jangan hapus item [DPR] jika sudah ada)
+        // Hapus pos RAB utama lama saja (pertahankan item [DPR] jika ada)
         TripBudget::where('trip_id', $trip->id)
             ->where(function ($q) {
                 $q->whereNull('keterangan')
@@ -190,8 +206,62 @@ class ApprovalController extends Controller
         }
 
         return redirect()->route('approvals.show', $trip->id)
-            ->with('success', "RAB berhasil diperbarui ({$hari} hari) dan otomatis disesuaikan ke seluruh lampiran SPP.");
+            ->with('success', "Nominal RAB berhasil disimpan ({$hari} hari) dan otomatis disesuaikan ke seluruh lampiran SPP.");
     }
+
+    // 4. Persetujuan Cepat dengan Nominal RAB Sementara (Default)
+    public function quickApprove($id)
+    {
+        if (Auth::user()->role !== 'bendahara') {
+            abort(403, 'Hanya Bendahara Pengeluaran yang berwenang menyetujui ajuan.');
+        }
+
+        $trip = Trip::with('budgets')->findOrFail($id);
+        $hari = (int) ($trip->jumlah_hari ?: 1);
+
+        // Jika belum ada RAB, isikan nominal RAB sementara
+        if ($trip->budgets->isEmpty()) {
+            $defaultTransport     = 350000;
+            $defaultHotelPerHari  = 300000;
+            $defaultHarianPerHari = 250000;
+
+            $defaultBudgets = [
+                [
+                    'kategori'   => 'Transportasi',
+                    'keterangan' => 'BBM, Tol, dan Tiket Transport (RAB Sementara)',
+                    'nominal'    => $defaultTransport,
+                ],
+                [
+                    'kategori'   => 'Penginapan',
+                    'keterangan' => "Hotel / Penginapan Tempat Tugas (Rp " . number_format($defaultHotelPerHari, 0, ',', '.') . " x {$hari} Hari)",
+                    'nominal'    => $defaultHotelPerHari * $hari,
+                ],
+                [
+                    'kategori'   => 'Uang Harian',
+                    'keterangan' => "Uang saku dan konsumsi harian sesuai SBM (Rp " . number_format($defaultHarianPerHari, 0, ',', '.') . " x {$hari} Hari)",
+                    'nominal'    => $defaultHarianPerHari * $hari,
+                ],
+            ];
+
+            foreach ($defaultBudgets as $b) {
+                TripBudget::create([
+                    'trip_id'         => $trip->id,
+                    'kategori'        => $b['kategori'],
+                    'keterangan'      => $b['keterangan'],
+                    'estimasi_biaya'  => $b['nominal'],
+                    'realisasi_biaya' => $b['nominal'],
+                ]);
+            }
+        }
+
+        $trip->status = 'Disetujui Bendahara';
+        $trip->save();
+
+        return redirect()->route('approvals.show', $trip->id)
+            ->with('success', 'Perjalanan dinas langsung disetujui dengan RAB Sementara. Nominal dapat disesuaikan kembali setelah perjadin selesai.');
+    }
+
+    // 5. Penerbitan Nomor Surat Tugas (Khusus Kepegawaian / PPK)
     public function terbitkanSuratTugas(Request $request, $id)
     {
         if (!in_array(Auth::user()->role, ['ppk', 'admin'])) {

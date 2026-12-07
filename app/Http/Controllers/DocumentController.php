@@ -20,6 +20,24 @@ class DocumentController extends Controller
         });
     }
 
+    // Helper: Ambil PPK sesuai pilihan pada Perjadin (fallback ke PPK default)
+    private function getPpk($trip)
+    {
+        if (!empty($trip->ppk_id)) {
+            $selectedPpk = User::find($trip->ppk_id);
+            if ($selectedPpk) {
+                return $selectedPpk;
+            }
+        }
+
+        return User::where('role', 'ppk')->first()
+            ?? (object)[
+                'name'  => 'Abraham Haryanto',
+                'gelar' => 'S.H., M.H.',
+                'nip'   => '198104052005011001'
+            ];
+    }
+
     // 1. Halaman Galeri Dokumen
     public function index()
     {
@@ -78,7 +96,7 @@ class DocumentController extends Controller
             }
         }
 
-        $ppk = User::where('role', 'ppk')->first() ?? $trip->user;
+        $ppk = $this->getPpk($trip);
 
         return view('templates.print_spd_depan', compact('trip', 'employee', 'ppk'));
     }
@@ -102,7 +120,7 @@ class DocumentController extends Controller
             }
         }
 
-        $ppk = User::where('role', 'ppk')->first() ?? $trip->user;
+        $ppk = $this->getPpk($trip);
 
         $kakanwil = User::where('jabatan', 'like', '%Kepala Kantor Wilayah%')->first()
             ?? (object)[
@@ -135,8 +153,7 @@ class DocumentController extends Controller
 
         $bendahara = User::where('role', 'bendahara')->first()
             ?? (object)['name' => 'Apriantor R.', 'gelar' => 'S.H.', 'nip' => '199304092012121001'];
-        $ppk = User::where('role', 'ppk')->first()
-            ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
+        $ppk = $this->getPpk($trip);
 
         return view('templates.print_kuitansi', compact('trip', 'nominal', 'terbilang', 'pelaksana', 'bendahara', 'ppk'));
     }
@@ -170,8 +187,7 @@ class DocumentController extends Controller
         $inputNamaRek = $request->input('nama_rekening', []);
         $inputNoRek = $request->input('no_rekening', []);
 
-        $ppk = User::where('role', 'ppk')->first()
-            ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
+        $ppk = $this->getPpk($trip);
         $bendahara = User::where('role', 'bendahara')->first()
             ?? (object)['name' => 'Apriantor R.', 'gelar' => 'S.H.', 'nip' => '199304092012121001'];
 
@@ -245,8 +261,7 @@ class DocumentController extends Controller
 
         $bendahara = User::where('role', 'bendahara')->first()
             ?? (object)['name' => 'Apriantor R.', 'gelar' => 'S.H.', 'nip' => '199304092012121001'];
-        $ppk = User::where('role', 'ppk')->first()
-            ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
+        $ppk = $this->getPpk($trip);
 
         $employeeId = $request->input('employee_id');
         $penerima = null;
@@ -331,7 +346,7 @@ class DocumentController extends Controller
             $pelaksana = Employee::find($memberIds[0]);
         }
 
-        $ppk = User::where('role', 'ppk')->first() ?? $trip->user;
+        $ppk = $this->getPpk($trip);
 
         $selectedPos = $request->input('pos', null);
         $posBudgets = [];
@@ -527,8 +542,7 @@ class DocumentController extends Controller
         $biayaPerOrang = $this->getMainBudgets($trip)->sum('estimasi_biaya');
         $grandTotalTrip = $biayaPerOrang * $totalPersonil;
 
-        $ppk = User::where('role', 'ppk')->first()
-            ?? (object)['name' => 'Abraham Haryanto', 'gelar' => 'S.H., M.H.', 'nip' => '198104052005011001'];
+        $ppk = $this->getPpk($trip);
 
         return view('templates.print_spp', compact('trip', 'personilList', 'totalPersonil', 'biayaPerOrang', 'grandTotalTrip', 'ppk'));
     }

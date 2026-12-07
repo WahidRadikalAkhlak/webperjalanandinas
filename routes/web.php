@@ -27,6 +27,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/trips', [DashboardController::class, 'index'])->name('trips.index');
 
+    // Halaman Panduan Penggunaan Sistem (Dapat diakses semua role yang login)
+    Route::view('/panduan', 'panduan.index')->name('panduan.index');
+
     // Pengajuan Perjadin & Unggah Nota Dinas
     Route::get('/trips/create', [TripController::class, 'create'])->name('trips.create');
     Route::post('/trips', [TripController::class, 'store'])->name('trips.store');
@@ -39,24 +42,25 @@ Route::middleware(['auth'])->group(function () {
     // Manajemen Pegawai Cepat
     Route::post('/employees/quick-store', [DocumentController::class, 'storeEmployeeQuick'])->name('employees.quick_store');
 
-    // Modul Verifikasi & Penetapan Pos RAB (Bendahara)
+    // Modul Verifikasi & Penetapan Pos RAB (Bendahara & Penerbitan ST Kepegawaian)
     Route::prefix('approvals')->name('approvals.')->group(function () {
         Route::get('/', [ApprovalController::class, 'index'])->name('index');
         Route::get('/{id}', [ApprovalController::class, 'show'])->name('show');
+        Route::post('/{id}/quick-approve', [ApprovalController::class, 'quickApprove'])->name('quick_approve');
         Route::post('/{id}/store-rab', [ApprovalController::class, 'storeRabAndApprove'])->name('store.rab');
         Route::post('/{id}/store-spj', [ApprovalController::class, 'storeSpjPostTrip'])->name('store.spj');
         Route::post('/{id}/terbitkan-st', [ApprovalController::class, 'terbitkanSuratTugas'])->name('terbitkan_st');
     });
 
-    // Manajemen User (Sesuaikan role:admin jika akun admin sudah siap)
-    Route::middleware(['role:admin,ppk'])->prefix('users')->name('users.')->group(function () {
+    // Manajemen User (Akses untuk Admin, PPK/Kepegawaian, dan Bendahara Pengeluaran)
+    Route::middleware(['role:admin,ppk,bendahara'])->prefix('users')->name('users.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');
         Route::post('/', [UserController::class, 'store'])->name('store');
         Route::put('/{user}', [UserController::class, 'update'])->name('update');
         Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
     });
 
-    // Galeri Template & Pencetakan Dokumen Resmi (Sudah dibersihkan dari duplikasi)
+    // Galeri Template & Pencetakan Dokumen Resmi
     Route::prefix('templates')->name('templates.')->group(function () {
         Route::get('/', [DocumentController::class, 'index'])->name('index');
 

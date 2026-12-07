@@ -40,6 +40,10 @@
                     <i class="fa-solid fa-folder-open"></i>
                     <span>Template Dokumen</span>
                 </a>
+                <a href="{{ route('panduan.index') }}" class="px-5 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 backdrop-blur-md border border-amber-300/30 text-amber-200 font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-circle-question"></i>
+                <span>Panduan Sistem</span>
+            </a>
             </div>
         </div>
     </div>

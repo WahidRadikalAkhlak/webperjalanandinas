@@ -10,6 +10,7 @@
     openDprModal: false,
     openSptjmModal: false,
     openNominatifModal: false,
+    openSppModal: false,
     selectedTripId: '{{ $approvedTrips->first()->id ?? '' }}'
 }">
 
@@ -33,7 +34,11 @@
                 </p>
             </div>
 
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <span class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-slate-200 font-semibold backdrop-blur-md flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-amber-400 text-sm"></i>
+                    <span><strong>9</strong> Naskah Baku</span>
+                </span>
                 <span class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-slate-200 font-semibold backdrop-blur-md flex items-center gap-2">
                     <i class="fa-solid fa-file-circle-check text-emerald-400 text-sm"></i>
                     <span><strong>{{ $approvedTrips->count() }}</strong> Ajuan Aktif</span>
@@ -42,10 +47,10 @@
         </div>
     </div>
 
-    <!-- 2. GRID KARTU TEMPLATE DOKUMEN (8 NASKAH BAKU) -->
+    <!-- 2. GRID KARTU TEMPLATE DOKUMEN (9 NASKAH BAKU - 3 KOLOM SERAGAM) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-        <!-- 0. NOTA DINAS PERMOHONAN SURAT TUGAS (BARU) -->
+        <!-- 0. NOTA DINAS PERMOHONAN SURAT TUGAS -->
         <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-cyan-400 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1">
             <div class="space-y-3.5">
                 <div class="flex items-center justify-between">
@@ -227,8 +232,34 @@
             </button>
         </div>
 
-        <!-- 7. Check List Pengajuan SPM (Blanko Verifikasi) -->
-        <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-purple-300 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1 md:col-span-2 lg:col-span-2 bg-gradient-to-r from-white via-purple-50/20 to-white">
+        <!-- 7. Surat Permintaan Pembayaran (SPP) - 2 Halaman -->
+        <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-blue-400 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1">
+            <div class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <span class="px-2.5 py-1 bg-blue-100/70 text-blue-800 rounded-lg text-[10px] font-bold border border-blue-200 uppercase tracking-wider">
+                        A4 Portrait (2 Hal)
+                    </span>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-base text-slate-900 group-hover:text-blue-700 transition-colors">
+                        Surat Permintaan Pembayaran (SPP)
+                    </h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mt-1.5">
+                        Format resmi SPP LS-Banyak Penerima (2 halaman) lengkap dengan detail COA/MAK pengeluaran, uraian Surat Tugas, serta lampiran rekening dan NPWP pelaksana.
+                    </p>
+                </div>
+            </div>
+            <button type="button" @click="openSppModal = true" class="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold text-xs rounded-2xl shadow-sm hover:shadow-md transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak Dokumen SPP</span>
+            </button>
+        </div>
+
+        <!-- 8. Check List Pengajuan SPM (Blanko Verifikasi) -->
+        <div class="group bg-white rounded-3xl border border-slate-200/90 hover:border-purple-300 p-6 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-5 hover:-translate-y-1">
             <div class="space-y-3.5">
                 <div class="flex items-center justify-between">
                     <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center text-lg shadow-inner group-hover:scale-110 transition-transform">
@@ -240,14 +271,13 @@
                 </div>
                 <div>
                     <h4 class="font-extrabold text-base text-slate-900 group-hover:text-purple-700 transition-colors">
-                        Check List Pengajuan SPM (Surat Perintah Membayar)
+                        Check List Pengajuan SPM
                     </h4>
                     <p class="text-xs text-slate-500 leading-relaxed mt-1.5">
-                        Blanko pengujian fisik kelengkapan berkas SPM LS Perjalanan Dinas dan ragam jenis SPM lainnya, lengkap dengan kolom catatan verifikator serta kotak tanda tangan pejabat pemeriksa.
+                        Blanko pengujian fisik kelengkapan berkas SPM LS Perjalanan Dinas, lengkap dengan kolom catatan verifikator dan kotak tanda tangan pemeriksa.
                     </p>
                 </div>
             </div>
-
             <a href="{{ route('templates.print.checklist_spm') }}" target="_blank" class="w-full py-3 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold text-xs rounded-2xl shadow-sm hover:shadow-md transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-print"></i>
                 <span>Cetak Blanko Check List SPM</span>
@@ -255,6 +285,10 @@
         </div>
 
     </div>
+
+    <!-- =================================================================
+         MODAL-MODAL PILIH SURAT TUGAS PERJADIN
+         ================================================================= -->
 
     <!-- 1. MODAL PILIH PERJADIN UNTUK CETAK RINCIAN BIAYA (RAB) -->
     <div x-show="openRabModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" x-cloak>
@@ -280,7 +314,7 @@
                 <label class="flex items-start gap-3 p-3 hover:bg-white rounded-xl cursor-pointer text-xs transition border border-transparent hover:border-slate-200">
                     <input type="radio" name="trip_select_rab" value="{{ $t->id }}" x-model="selectedTripId" class="mt-0.5 text-sky-600 focus:ring-sky-500">
                     <div class="flex-1">
-                        <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat }}</strong>
+                        <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat ?? $t->nomor_nota_dinas }}</strong>
                         <span class="text-slate-600 line-clamp-1 mt-0.5">{{ $t->maksud_tujuan }}</span>
                         <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
                             <span><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>{{ $t->tujuan_kota }}</span>
@@ -332,7 +366,7 @@
                     <label class="flex items-start gap-3 p-2.5 hover:bg-white rounded-xl cursor-pointer text-xs transition border border-transparent hover:border-slate-200">
                         <input type="radio" name="trip_select_dpr" value="{{ $t->id }}" x-model="selectedTripId" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
                         <div class="flex-1">
-                            <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat }}</strong>
+                            <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat ?? $t->nomor_nota_dinas }}</strong>
                             <span class="text-slate-600 line-clamp-1 mt-0.5">{{ $t->maksud_tujuan }}</span>
                             <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1">
                                 <span><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>{{ $t->tujuan_kota }}</span>
@@ -425,7 +459,7 @@
                 <label class="flex items-start gap-3 p-3 hover:bg-white rounded-xl cursor-pointer text-xs transition border border-transparent hover:border-slate-200">
                     <input type="radio" name="trip_select_nominatif" value="{{ $t->id }}" x-model="selectedTripId" class="mt-0.5 text-amber-600 focus:ring-amber-500">
                     <div class="flex-1">
-                        <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat }}</strong>
+                        <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat ?? $t->nomor_nota_dinas }}</strong>
                         <span class="text-slate-600 line-clamp-1 mt-0.5">{{ $t->maksud_tujuan }}</span>
                         <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
                             <span><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>{{ $t->tujuan_kota }}</span>
@@ -476,7 +510,7 @@
                 <label class="flex items-start gap-3 p-3 hover:bg-white rounded-xl cursor-pointer text-xs transition border border-transparent hover:border-slate-200">
                     <input type="radio" name="trip_select_sptjm" value="{{ $t->id }}" x-model="selectedTripId" class="mt-0.5 text-rose-600 focus:ring-rose-500">
                     <div class="flex-1">
-                        <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat }}</strong>
+                        <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat ?? $t->nomor_nota_dinas }}</strong>
                         <span class="text-slate-600 line-clamp-1 mt-0.5">{{ $t->maksud_tujuan }}</span>
                         <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
                             <span><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>{{ $t->tujuan_kota }}</span>
@@ -498,6 +532,57 @@
                 <button type="button" @click="if(selectedTripId) { window.open('{{ url('/templates/print-sptjm') }}/' + selectedTripId, '_blank'); openSptjmModal = false; }" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
                     <i class="fa-solid fa-print"></i>
                     <span>Buka Lembar SPTJM</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. MODAL PILIH PERJADIN UNTUK CETAK SPP -->
+    <div x-show="openSppModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" x-cloak>
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100" @click.away="openSppModal = false">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900">Pilih Surat Tugas (Dokumen SPP)</h4>
+                </div>
+                <button type="button" @click="openSppModal = false" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500">
+                Pilih perjalanan dinas untuk mencetak Surat Permintaan Pembayaran (SPP) 2 halaman beserta lampiran rekening penerima:
+            </p>
+
+            <div class="space-y-2 max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-2xl p-2 bg-slate-50/70">
+                @forelse($approvedTrips as $t)
+                <label class="flex items-start gap-3 p-3 hover:bg-white rounded-xl cursor-pointer text-xs transition border border-transparent hover:border-slate-200">
+                    <input type="radio" name="trip_select_spp" value="{{ $t->id }}" x-model="selectedTripId" class="mt-0.5 text-blue-600 focus:ring-blue-500">
+                    <div class="flex-1">
+                        <strong class="text-slate-800 block font-mono text-[11px]">{{ $t->nomor_surat ?? $t->nomor_nota_dinas }}</strong>
+                        <span class="text-slate-600 line-clamp-1 mt-0.5">{{ $t->maksud_tujuan }}</span>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
+                            <span><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>{{ $t->tujuan_kota }}</span>
+                            <span class="font-bold text-blue-700">Rp {{ number_format($t->budgets->sum('estimasi_biaya'), 0, ',', '.') }} / org</span>
+                        </div>
+                    </div>
+                </label>
+                @empty
+                <div class="p-4 text-center text-slate-400 text-xs">
+                    Belum ada pengajuan perjadin yang disetujui.
+                </div>
+                @endforelse
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+                <button type="button" @click="openSppModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition">
+                    Batal
+                </button>
+                <button type="button" @click="if(selectedTripId) { window.open('{{ url('/templates/print-spp') }}/' + selectedTripId, '_blank'); openSppModal = false; }" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Buka & Cetak SPP</span>
                 </button>
             </div>
         </div>

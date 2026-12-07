@@ -71,7 +71,7 @@
                 </a>
                 <?php endif; ?>
 
-                <!-- Khusus Bendahara Pengeluaran (Verifikasi Ajuan & Input RAB) -->
+                <!-- Khusus Bendahara Pengeluaran -->
                 <?php if(Auth::user()->role === 'bendahara'): ?>
                 <a href="<?php echo e(route('approvals.index')); ?>" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold <?php echo e(request()->routeIs('approvals.*') ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-800/70'); ?> transition">
                     <i class="fa-solid fa-file-invoice-dollar w-4 text-center <?php echo e(request()->routeIs('approvals.*') ? 'text-white' : 'text-slate-400'); ?>"></i>
@@ -90,7 +90,7 @@
             </div>
 
             <!-- Grup Menu: Administrasi Sistem -->
-            <?php if(in_array(Auth::user()->role, ['admin', 'ppk'])): ?>
+            <?php if(in_array(Auth::user()->role, ['admin', 'ppk', 'bendahara'])): ?>
             <div class="space-y-1">
                 <span class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Administrasi</span>
                 <a href="<?php echo e(route('users.index')); ?>" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold <?php echo e(request()->routeIs('users.*') ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/30' : 'text-slate-400 hover:text-white hover:bg-slate-800/70'); ?> transition">
@@ -102,8 +102,13 @@
 
         </div>
 
-        <!-- Tombol Keluar Akun -->
-        <div class="p-4 border-t border-slate-800 bg-slate-950">
+        <!-- Tombol Petunjuk Pemakaian & Keluar Akun (Seperti SafeDoc) -->
+        <div class="p-4 border-t border-slate-800 bg-slate-950 space-y-2.5">
+            <button type="button" onclick="openPanduanModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition">
+                <i class="fa-regular fa-circle-question"></i>
+                <span>Petunjuk Pemakaian Halaman</span>
+            </button>
+
             <form method="POST" action="<?php echo e(route('logout')); ?>">
                 <?php echo csrf_field(); ?>
                 <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/40 transition">
@@ -129,7 +134,13 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
+                <!-- Tombol Panduan Modul di Topbar (Seperti SafeDoc) -->
+                <button type="button" onclick="openPanduanModal()" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-circle-question"></i>
+                    <span>Panduan Modul</span>
+                </button>
+
                 <?php
                     $roleBadge = match(Auth::user()->role) {
                         'admin'     => ['class' => 'bg-amber-100 text-amber-800 border border-amber-200', 'icon' => 'fa-shield-halved', 'label' => 'Administrator'],
@@ -138,27 +149,40 @@
                         default     => ['class' => 'bg-slate-100 text-slate-700 border border-slate-200', 'icon' => 'fa-user', 'label' => strtoupper(Auth::user()->role)],
                     };
                 ?>
-                <span class="text-[11px] px-3 py-1 rounded-full font-bold uppercase tracking-wider <?php echo e($roleBadge['class']); ?>">
+                <span class="text-[11px] px-3 py-1.5 rounded-full font-bold uppercase tracking-wider <?php echo e($roleBadge['class']); ?>">
                     <i class="fa-solid <?php echo e($roleBadge['icon']); ?> mr-1"></i>
                     <?php echo e($roleBadge['label']); ?>
 
                 </span>
 
-                <span class="text-xs text-slate-400 font-medium hidden sm:inline">&bull; Kanwil Sulawesi Tengah</span>
+                <span class="text-xs text-slate-400 font-medium hidden md:inline">&bull; Kanwil Sulawesi Tengah</span>
             </div>
         </header>
 
         <!-- Area Konten Utama -->
-        <main class="flex-1 overflow-y-auto p-8 bg-slate-50">
+        <main class="flex-1 overflow-y-auto p-8 bg-slate-50 space-y-6">
+
+            <!-- Banner Panduan Cepat Halaman (Seperti SafeDoc) -->
+            <div class="max-w-7xl mx-auto px-4 py-3 rounded-2xl bg-sky-50/90 border border-sky-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2.5 text-slate-700">
+                    <i class="fa-solid fa-wand-magic-sparkles text-sky-600 shrink-0"></i>
+                    <span>Bingung fungsi halaman ini atau cara menginput datanya? Buka lembar panduan langkah demi langkah.</span>
+                </div>
+                <button type="button" onclick="openPanduanModal()" class="px-3.5 py-1.5 bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl font-bold text-[11px] transition inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center shadow-2xs">
+                    <i class="fa-regular fa-circle-question"></i>
+                    <span>Panduan & Cara Input Halaman Ini</span>
+                </button>
+            </div>
+
             <?php if(session('success')): ?>
-            <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2.5 shadow-xs">
+            <div class="max-w-7xl mx-auto p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2.5 shadow-xs">
                 <i class="fa-solid fa-circle-check text-emerald-600 text-sm shrink-0"></i>
                 <span><?php echo e(session('success')); ?></span>
             </div>
             <?php endif; ?>
 
             <?php if(session('error')): ?>
-            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2.5 shadow-xs">
+            <div class="max-w-7xl mx-auto p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2.5 shadow-xs">
                 <i class="fa-solid fa-circle-exclamation text-rose-600 text-sm shrink-0"></i>
                 <span><?php echo e(session('error')); ?></span>
             </div>
@@ -168,6 +192,10 @@
         </main>
     </div>
 
+    <!-- Modal Panduan SOP Interaktif -->
+    <?php echo $__env->make('components.panduan-modal', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
     <?php echo $__env->yieldPushContent('scripts'); ?>
 </body>
-</html><?php /**PATH D:\webperjalanandinas\resources\views/layouts/app.blade.php ENDPATH**/ ?>
+</html>
+<?php /**PATH D:\webperjalanandinas\resources\views/layouts/app.blade.php ENDPATH**/ ?>
