@@ -71,7 +71,7 @@
                 <p>
                     II. Berdasarkan rujukan di atas, bersama ini disampaikan bahwa
                     <span class="px-2 py-0.5 rounded bg-teal-100 border border-teal-400 text-teal-900 font-bold font-sans text-[9.5px] inline-block my-0.5">
-                        ④ [Bidang / Subbidang Pelaksana]
+                        ④ [Bidang / Tim Kerja Pelaksana]
                     </span>
                     akan melaksanakan kegiatan
                     <span class="px-2 py-0.5 rounded bg-rose-100 border border-rose-400 text-rose-900 font-bold font-sans text-[9.5px] inline-block my-0.5">
@@ -153,9 +153,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-teal-100 text-teal-800 text-[10px] flex items-center justify-center font-bold">4</span>
-                        <span>Bidang / Subbidang Pelaksana *</span>
+                        <span>Bidang / Tim Kerja Pelaksana *</span>
                     </label>
-                    <input type="text" name="bidang" required placeholder="Contoh: Subbagian Kepegawaian" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <input type="text" name="bidang" required placeholder="Contoh: Tim Kerja Penyuluhan Hukum" class="w-full text-xs px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
@@ -175,7 +175,7 @@
                     </label>
                     <div class="flex flex-wrap gap-1.5 text-[10px]">
                         <button type="button" onclick="setRujukan('umum')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg border border-slate-300 transition">
-                            Bag. Umum / TU
+                            Bag. TU & Umum
                         </button>
                         <button type="button" onclick="setRujukan('ki')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-lg border border-amber-200 transition">
                             Bid. Kekayaan Intelektual
@@ -221,10 +221,22 @@ e. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sul
                     </button>
                 </div>
 
+                <!-- Kotak Pencarian Pegawai (Live Search) -->
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input
+                        type="text"
+                        id="searchPersonilNota"
+                        oninput="filterPegawai('searchPersonilNota', 'listPersonilNota')"
+                        placeholder="Cari nama pegawai, NIP, golongan, atau jabatan..."
+                        class="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
+                    >
+                </div>
+
                 <!-- List Pegawai -->
-                <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 p-2">
+                <div id="listPersonilNota" class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 p-2 bg-white">
                     <?php $__empty_1 = true; $__currentLoopData = $pegawai; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $p): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                    <label class="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-lg cursor-pointer text-xs">
+                    <label class="personil-item flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-lg cursor-pointer text-xs transition">
                         <input type="checkbox" name="personil_ids[]" value="<?php echo e($p->id); ?>" class="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-500">
                         <div class="flex-1">
                             <strong class="text-slate-800"><?php echo e($p->name); ?><?php echo e($p->gelar ? ', '.$p->gelar : ''); ?></strong>
@@ -239,6 +251,10 @@ e. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sul
                         Belum ada data pegawai. Silakan klik tombol <strong>+ Tambah Pegawai Baru</strong> di atas.
                     </div>
                     <?php endif; ?>
+
+                    <div id="empty-listPersonilNota" class="hidden p-4 text-center text-slate-400 text-xs">
+                        Pegawai dengan kata kunci tersebut tidak ditemukan.
+                    </div>
                 </div>
             </div>
 
@@ -290,64 +306,66 @@ e. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sul
                     </div>
                 </div>
 
-                <!-- Bidang / Bagian -->
+                <!-- Divisi / Bagian (Unit Utama) -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Bagian / Bidang *</label>
-                    <select name="bidang" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
-                        <option value="Bagian Umum">Bagian Umum</option>
-                        <option value="Bidang Kekayaan Intelektual">Bidang Kekayaan Intelektual</option>
-                        <option value="Bidang Administrasi Hukum Umum">Bidang Administrasi Hukum Umum</option>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Divisi / Bagian *</label>
+                    <select id="select_bidang" name="bidang" onchange="updateSubbidangOptions()" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500 bg-white">
+                        <option value="Bagian Tata Usaha dan Umum">Bagian Tata Usaha dan Umum</option>
+                        <option value="Divisi Pelayanan Hukum">Divisi Pelayanan Hukum</option>
+                        <option value="Divisi Peraturan Perundang-undangan dan Pembinaan Hukum (P3H)">Divisi Peraturan Perundang-undangan dan Pembinaan Hukum (P3H)</option>
+                        <option value="Pimpinan Kantor Wilayah">Pimpinan Kantor Wilayah</option>
                     </select>
                 </div>
 
-                <!-- Subbagian / Subbidang -->
+                <!-- Bidang / Tim Kerja (Dinamis sesuai Divisi / Bagian) -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Subbagian / Subbidang *</label>
-                    <select name="subbidang" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
-                        <optgroup label="Bagian Umum">
-                            <option value="Subbagian Pengelolaan Keuangan dan Barang Milik Negara (BMN)">Subbagian Pengelolaan Keuangan dan Barang Milik Negara (BMN)</option>
-                            <option value="Subbagian Kepegawaian, Tata Usaha, dan Rumah Tangga">Subbagian Kepegawaian, Tata Usaha, dan Rumah Tangga</option>
-                            <option value="Subbagian Program, Humas, dan Hubungan Antar Lembaga">Subbagian Program, Humas, dan Hubungan Antar Lembaga</option>
-                        </optgroup>
-                        <optgroup label="Divisi Pelayanan Hukum dan P3H">
-                            <option value="Subbidang Pelayanan Administrasi Hukum Umum (AHU)">Subbidang Pelayanan Administrasi Hukum Umum (AHU)</option>
-                            <option value="Subbidang Pelayanan Kekayaan Intelektual (KI)">Subbidang Pelayanan Kekayaan Intelektual (KI)</option>
-                            <option value="Subbidang Fasilitasi Pembentukan Produk Hukum Daerah (Perancang)">Subbidang Fasilitasi Pembentukan Produk Hukum Daerah (Perancang)</option>
-                            <option value="Subbidang Penyuluhan Hukum, Bantuan Hukum, dan JDIH">Subbidang Penyuluhan Hukum, Bantuan Hukum, dan JDIH</option>
-                        </optgroup>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bidang / Tim Kerja *</label>
+                    <select id="select_subbidang" name="subbidang" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500 bg-white">
+                        <!-- Diisi otomatis oleh JavaScript -->
                     </select>
                 </div>
 
-                <!-- Pilihan Jabatan -->
+                <!-- Pilihan Jabatan (Sesuai Struktur Kanwil Kemenkum) -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan *</label>
-                    <select name="jabatan" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none bg-white">
+                    <select name="jabatan" required class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500 bg-white">
                         <optgroup label="Jabatan Struktural (Pimpinan Tinggi Pratama & Administrator)">
-                            <option value="Kepala Kantor Wilayah (Kakanwil)">Kepala Kantor Wilayah (Kakanwil)</option>
-                            <option value="Kepala Divisi Administrasi">Kepala Divisi Administrasi</option>
-                            <option value="Kepala Divisi Pelayanan Hukum dan HAM">Kepala Divisi Pelayanan Hukum dan HAM</option>
-                            <option value="Kepala Bagian Umum">Kepala Bagian Umum</option>
-                            <option value="Kepala Bidang Pelayanan Hukum">Kepala Bidang Pelayanan Hukum</option>
-                            <option value="Kepala Bidang Pembentukan Hukum">Kepala Bidang Pembentukan Hukum</option>
-                            <option value="Kepala Subbagian / Kepala Subbidang (Kasubbag / Kasubbid)">Kepala Subbagian / Kepala Subbidang (Kasubbag / Kasubbid)</option>
+                            <option value="Kepala Kantor Wilayah">Kepala Kantor Wilayah (Kakanwil)</option>
+                            <option value="Kepala Divisi Pelayanan Hukum">Kepala Divisi Pelayanan Hukum</option>
+                            <option value="Kepala Divisi Peraturan Perundang-undangan dan Pembinaan Hukum">Kepala Divisi Peraturan Perundang-undangan dan Pembinaan Hukum (P3H)</option>
+                            <option value="Kepala Bagian Tata Usaha dan Umum">Kepala Bagian Tata Usaha dan Umum</option>
+                            <option value="Kepala Bidang Kekayaan Intelektual">Kepala Bidang Kekayaan Intelektual</option>
+                            <option value="Kepala Bidang Administrasi Hukum Umum">Kepala Bidang Administrasi Hukum Umum</option>
                         </optgroup>
-                        <optgroup label="Jabatan Fungsional Tertentu (JFT)">
+                        <optgroup label="JFT — Divisi P3H (Perancangan, Penyuluhan, BSK)">
                             <option value="Perancang Peraturan Perundang-undangan">Perancang Peraturan Perundang-undangan</option>
-                            <option value="Analis Hukum">Analis Hukum Muda</option>
                             <option value="Penyuluh Hukum">Penyuluh Hukum</option>
+                            <option value="Analis Hukum">Analis Hukum</option>
+                            <option value="Analis Kebijakan">Analis Kebijakan (BSK Hukum)</option>
                             <option value="Pembina Bantuan Hukum">Pembina Bantuan Hukum</option>
+                            <option value="Pustakawan">Pustakawan (Pengelola JDIH)</option>
+                        </optgroup>
+                        <optgroup label="JFT — Divisi Pelayanan Hukum (KI & AHU)">
+                            <option value="Analis Kekayaan Intelektual">Analis Kekayaan Intelektual</option>
+                            <option value="Pemeriksa Kekayaan Intelektual">Pemeriksa Kekayaan Intelektual</option>
+                            <option value="Analis Hukum (KI / AHU)">Analis Hukum (KI / AHU)</option>
+                        </optgroup>
+                        <optgroup label="JFT — Bagian Tata Usaha dan Umum">
                             <option value="Pranata Komputer">Pranata Komputer</option>
-                            <option value="Analis Kepegawaian (SDM Aparatur)">Analis Kepegawaian (SDM Aparatur)</option>
                             <option value="Pranata Humas">Pranata Humas</option>
+                            <option value="Analis SDM Aparatur">Analis SDM Aparatur (Kepegawaian)</option>
+                            <option value="Analis Pengelolaan Keuangan APBN">Analis Pengelolaan Keuangan APBN</option>
+                            <option value="Perencana / Pengawas Program">Perencana / Pengawas Program</option>
                             <option value="Pengelola Pengadaan Barang/Jasa">Pengelola Pengadaan Barang/Jasa</option>
                             <option value="Arsiparis">Arsiparis</option>
                             <option value="Bendahara">Bendahara</option>
-                            <option value="Auditor">Auditor</option>
+                            <option value="Auditor">Auditor / Analis Ortala</option>
                         </optgroup>
                         <optgroup label="Jabatan Pelaksana / Administrasi Umum">
-                            <option value="Pengadministrasi Umum">Pengadministrasi Umum</option>
+                            <option value="Pengadministrasi Umum">Pengadministrasi Umum / Perkantoran</option>
                             <option value="Petugas Layanan / Front Office">Petugas Layanan / Front Office</option>
                             <option value="Pengolah Data dan Informasi">Pengolah Data dan Informasi</option>
+                            <option value="Operator Layanan Operasional">Operator Layanan Operasional</option>
                         </optgroup>
                     </select>
                 </div>
@@ -367,8 +385,50 @@ e. Daftar Isian Pelaksanaan Anggaran (DIPA) Kantor Wilayah Kementerian Hukum Sul
 
 </div>
 
-<!-- Script Preset Rujukan per Bidang -->
+<!-- Script Preset Rujukan, Dependent Dropdown & Live Search Pegawai -->
 <script>
+const subbidangMap = {
+    'Bagian Tata Usaha dan Umum': [
+        'Kepegawaian, Tata Usaha, dan Rumah Tangga',
+        'Keuangan dan Barang Milik Negara (BMN)',
+        'Program dan Anggaran (Pengawas Program & Evaluasi)',
+        'Hubungan Masyarakat, Kerja Sama, dan RB',
+        'Teknologi Informasi dan Pengolahan Data (TI / Prakom)'
+    ],
+    'Divisi Pelayanan Hukum': [
+        'Bidang Kekayaan Intelektual (KI)',
+        'Bidang Administrasi Hukum Umum (AHU)'
+    ],
+    'Divisi Peraturan Perundang-undangan dan Pembinaan Hukum (P3H)': [
+        'Tim Kerja Perancangan Peraturan Perundang-undangan',
+        'Tim Kerja Penyuluhan Hukum, Bantuan Hukum, dan JDIH',
+        'Tim Kerja Badan Strategi Kebijakan (BSK) Hukum'
+    ],
+    'Pimpinan Kantor Wilayah': [
+        'Kantor Wilayah (Pimpinan)'
+    ]
+};
+
+function updateSubbidangOptions() {
+    const bidangSelect = document.getElementById('select_bidang');
+    const subbidangSelect = document.getElementById('select_subbidang');
+    if (!bidangSelect || !subbidangSelect) return;
+
+    const options = subbidangMap[bidangSelect.value] || [];
+    subbidangSelect.innerHTML = '';
+
+    options.forEach(function(label) {
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = label;
+        subbidangSelect.appendChild(opt);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateSubbidangOptions();
+});
+
 function setRujukan(tipe) {
     const tahun = "<?php echo e(date('Y')); ?>";
     const box = document.getElementById('input_rujukan');
@@ -382,6 +442,28 @@ function setRujukan(tipe) {
 
     if (templates[tipe]) {
         box.value = templates[tipe];
+    }
+}
+
+function filterPegawai(inputId, listId) {
+    const keyword = document.getElementById(inputId).value.toLowerCase().trim();
+    const container = document.getElementById(listId);
+    const items = container.querySelectorAll('.personil-item');
+    const emptyState = document.getElementById('empty-' + listId);
+    let visibleCount = 0;
+
+    items.forEach(function(item) {
+        const text = item.innerText.toLowerCase();
+        if (text.includes(keyword)) {
+            item.classList.remove('hidden');
+            visibleCount++;
+        } else {
+            item.classList.add('hidden');
+        }
+    });
+
+    if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
     }
 }
 </script>

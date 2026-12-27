@@ -46,12 +46,17 @@ class ApprovalController extends Controller
         }
 
         $request->validate([
-            'file_visum.*'       => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'file_kuitansi.*'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'file_rincian.*'     => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'file_sptjm.*'       => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'file_laporan.*'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
-            'file_dokumentasi.*' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file_visum.*'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'file_kuitansi.*' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'file_rincian.*'  => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'file_sptjm.*'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'file_laporan.*'  => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
+        ], [
+            'file_visum.*.max'    => 'Ukuran setiap file Lembar Visum maksimal 2 MB.',
+            'file_kuitansi.*.max' => 'Ukuran setiap file Kuitansi/Tiket/Bill Hotel maksimal 2 MB.',
+            'file_rincian.*.max'  => 'Ukuran setiap file Rincian Biaya maksimal 2 MB.',
+            'file_sptjm.*.max'    => 'Ukuran setiap file SPTJM maksimal 2 MB.',
+            'file_laporan.*.max'  => 'Ukuran setiap file Laporan Hasil Kegiatan maksimal 5 MB.',
         ]);
 
         $trip = Trip::findOrFail($id);

@@ -131,21 +131,26 @@ class DocumentController extends Controller
         return view('templates.print_visum', compact('trip', 'employee', 'ppk', 'kakanwil'));
     }
 
-    // 5. Cetak Kuitansi Pembayaran Lunas
+    // 5. Cetak Kuitansi Pembayaran Lunas (Mendukung Pilih Perjadin, Personil Penerima & PPK)
     public function printKuitansi(Request $request, $id = null)
     {
         $trip = $id
             ? Trip::with(['budgets', 'user'])->findOrFail($id)
             : Trip::with(['budgets', 'user'])->latest()->first();
 
+        $memberIds = $trip->member_ids
+            ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true))
+            : [];
+
+        $personilList = !empty($memberIds) ? Employee::whereIn('id', $memberIds)->get() : collect();
+
         $employeeId = $request->input('employee_id');
         $pelaksana = null;
-        $memberIds = $trip->member_ids ? (is_array($trip->member_ids) ? $trip->member_ids : json_decode($trip->member_ids, true)) : [];
 
         if ($employeeId) {
-            $pelaksana = Employee::find($employeeId);
-        } elseif (!empty($memberIds)) {
-            $pelaksana = Employee::find($memberIds[0]);
+            $pelaksana = $personilList->firstWhere('id', $employeeId) ?? Employee::find($employeeId);
+        } elseif ($personilList->isNotEmpty()) {
+            $pelaksana = $personilList->first();
         }
 
         $nominal = $this->getMainBudgets($trip)->sum('estimasi_biaya');
@@ -153,9 +158,30 @@ class DocumentController extends Controller
 
         $bendahara = User::where('role', 'bendahara')->first()
             ?? (object)['name' => 'Apriantor R.', 'gelar' => 'S.H.', 'nip' => '199304092012121001'];
-        $ppk = $this->getPpk($trip);
 
-        return view('templates.print_kuitansi', compact('trip', 'nominal', 'terbilang', 'pelaksana', 'bendahara', 'ppk'));
+        // Daftar semua PPK dari Manajemen User untuk dropdown
+        $ppkList = User::where('role', 'ppk')
+            ->orWhere('jabatan', 'like', '%Pejabat Pembuat Komitmen%')
+            ->orderBy('name', 'asc')
+            ->get();
+
+        // Jika ada pilihan ppk_id di URL, gunakan PPK tersebut; jika tidak, ambil dari trip
+        if ($request->filled('ppk_id')) {
+            $ppk = User::find($request->input('ppk_id')) ?? $this->getPpk($trip);
+        } else {
+            $ppk = $this->getPpk($trip);
+        }
+
+        return view('templates.print_kuitansi', compact(
+            'trip',
+            'nominal',
+            'terbilang',
+            'pelaksana',
+            'personilList',
+            'bendahara',
+            'ppk',
+            'ppkList'
+        ));
     }
 
     // 6. Cetak Daftar Nominatif Perjadin

@@ -9,6 +9,7 @@
     openSptjmModal: false,
     openNominatifModal: false,
     openSppModal: false,
+    openKuitansiModal: false,
     selectedTripId: '<?php echo e($approvedTrips->first()->id ?? ''); ?>'
 }">
 
@@ -142,14 +143,14 @@
                         Kuitansi Pembayaran Lunas
                     </h4>
                     <p class="text-xs text-slate-500 leading-relaxed mt-1.5">
-                        Kuitansi tanda terima dari KPA/PPK lengkap dengan rincian pembebanan MAK 524111 dan kalimat terbilang rupiah baku.
+                        Kuitansi tanda terima dari KPA/PPK lengkap dengan pilihan personil penerima uang, pilihan pejabat PPK, pembebanan MAK 524111, dan terbilang rupiah baku.
                     </p>
                 </div>
             </div>
-            <a href="<?php echo e(route('templates.print.kuitansi', $approvedTrips->first()->id ?? null)); ?>" target="_blank" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-bold text-xs rounded-2xl shadow-sm hover:shadow-md transition flex items-center justify-center gap-2">
+            <button type="button" @click="openKuitansiModal = true" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-bold text-xs rounded-2xl shadow-sm hover:shadow-md transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-print"></i>
                 <span>Cetak Kuitansi Lunas</span>
-            </a>
+            </button>
         </div>
 
         <!-- 4. Daftar Nominatif Perjadin (Landscape 18 Kolom) -->
@@ -581,6 +582,57 @@
                 <button type="button" @click="if(selectedTripId) { window.open('<?php echo e(url('/templates/print-spp')); ?>/' + selectedTripId, '_blank'); openSppModal = false; }" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
                     <i class="fa-solid fa-print"></i>
                     <span>Buka & Cetak SPP</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. MODAL PILIH PERJADIN UNTUK CETAK KUITANSI PEMBAYARAN LUNAS (KPL) -->
+    <div x-show="openKuitansiModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" x-cloak>
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100" @click.away="openKuitansiModal = false">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-money-check-dollar"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-900">Pilih Surat Tugas (Kuitansi Lunas)</h4>
+                </div>
+                <button type="button" @click="openKuitansiModal = false" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500">
+                Pilih perjalanan dinas untuk mencetak Kuitansi Pembayaran Lunas (KPL). Di halaman cetak, Anda dapat memilih nama masing-masing penerima uang dan PPK:
+            </p>
+
+            <div class="space-y-2 max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-2xl p-2 bg-slate-50/70">
+                <?php $__empty_1 = true; $__currentLoopData = $approvedTrips; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                <label class="flex items-start gap-3 p-3 hover:bg-white rounded-xl cursor-pointer text-xs transition border border-transparent hover:border-slate-200">
+                    <input type="radio" name="trip_select_kuitansi" value="<?php echo e($t->id); ?>" x-model="selectedTripId" class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
+                    <div class="flex-1">
+                        <strong class="text-slate-800 block font-mono text-[11px]"><?php echo e($t->nomor_surat ?? $t->nomor_nota_dinas); ?></strong>
+                        <span class="text-slate-600 line-clamp-1 mt-0.5"><?php echo e($t->maksud_tujuan); ?></span>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
+                            <span><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i><?php echo e($t->tujuan_kota); ?></span>
+                            <span class="font-bold text-emerald-700">Rp <?php echo e(number_format($t->budgets->sum('estimasi_biaya'), 0, ',', '.')); ?> / org</span>
+                        </div>
+                    </div>
+                </label>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                <div class="p-4 text-center text-slate-400 text-xs">
+                    Belum ada pengajuan perjadin yang disetujui.
+                </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+                <button type="button" @click="openKuitansiModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition">
+                    Batal
+                </button>
+                <button type="button" @click="if(selectedTripId) { window.open('<?php echo e(url('/templates/print-kuitansi')); ?>/' + selectedTripId, '_blank'); openKuitansiModal = false; }" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Buka Kuitansi Lunas</span>
                 </button>
             </div>
         </div>

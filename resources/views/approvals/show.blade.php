@@ -14,6 +14,27 @@
     </div>
     @endif
 
+    @if(session('error'))
+    <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-semibold flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation text-rose-600 text-base"></i>
+        <span>{{ session('error') }}</span>
+    </div>
+    @endif
+
+    @if($errors->any())
+    <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 space-y-1">
+        <div class="font-bold flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+            <span>Gagal menyimpan data, periksa kembali isian atau ukuran file berikut:</span>
+        </div>
+        <ul class="list-disc list-inside space-y-0.5 text-rose-700 ml-1">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
     <!-- Header Ringkasan & Status Perjalanan -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -128,7 +149,7 @@
                 <form action="{{ route('approvals.store.rab', $trip->id) }}" method="POST" class="space-y-4" id="formRab">
                     @csrf
 
-                    <!-- TAMBAHKAN BLOK PILIH PPK PENANGGUNG JAWAB -->
+                    <!-- PILIH PPK PENANGGUNG JAWAB -->
                     <div class="p-3.5 bg-indigo-50/60 border border-indigo-200 rounded-xl space-y-1.5">
                         <label class="block text-xs font-bold text-indigo-950">
                             Pejabat Pembuat Komitmen (PPK) Penanggung Jawab Dokumen
@@ -246,41 +267,73 @@
                 <form action="{{ route('approvals.store.spj', $trip->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- 1. Visum Telah Dicap & Ditandatangani -->
-                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                            <label class="block text-xs font-bold text-slate-700">1. Lembar Visum SPD (Scan Cap & TTD Daerah Tujuan)</label>
-                            <input type="file" name="file_visum[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
-                            <span class="text-[10px] text-slate-400 block">Dapat memilih lebih dari 1 file visum pelaksana.</span>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                        <!-- 1. Lembar Visum SPD (Maks 2 MB) -->
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-800">1. Lembar Visum SPD (Scan Cap & TTD Daerah Tujuan)</label>
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold shrink-0">Maks. 2 MB / file</span>
+                            </div>
+                            <input type="file" name="file_visum[]" multiple accept=".pdf,.jpg,.jpeg,.png"
+                                   data-max-mb="2" onchange="cekUkuranFile(this)"
+                                   class="spj-file-input w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                            <p class="text-[10px] text-slate-500">Dapat memilih lebih dari 1 file visum pelaksana (PDF/JPG/PNG, <strong>maks. 2 MB per file</strong>).</p>
+                            <p class="file-warning hidden text-[11px] font-bold text-rose-600 mt-1"></p>
                         </div>
 
-                        <!-- 2. Kuitansi, Tiket & Bill Hotel Riil -->
-                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                            <label class="block text-xs font-bold text-slate-700">2. Kuitansi Riil, Tiket Transport & Bill Hotel</label>
-                            <input type="file" name="file_kuitansi[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
-                            <span class="text-[10px] text-slate-400 block">Kuitansi riil, boarding pass, tiket, bill hotel, dll.</span>
+                        <!-- 2. Kuitansi Riil, Tiket Transport & Bill Hotel (Maks 2 MB) -->
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-800">2. Kuitansi Riil, Tiket Transport & Bill Hotel</label>
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold shrink-0">Maks. 2 MB / file</span>
+                            </div>
+                            <input type="file" name="file_kuitansi[]" multiple accept=".pdf,.jpg,.jpeg,.png"
+                                   data-max-mb="2" onchange="cekUkuranFile(this)"
+                                   class="spj-file-input w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                            <p class="text-[10px] text-slate-500">Kuitansi riil, boarding pass, tiket, bill hotel, dll (PDF/JPG/PNG, <strong>maks. 2 MB per file</strong>).</p>
+                            <p class="file-warning hidden text-[11px] font-bold text-rose-600 mt-1"></p>
                         </div>
 
-                        <!-- 3. Rincian Biaya Riil -->
-                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                            <label class="block text-xs font-bold text-slate-700">3. Rincian Biaya Perjalanan Dinas / RAB Riil (Scan/PDF)</label>
-                            <input type="file" name="file_rincian[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
-                            <span class="text-[10px] text-slate-400 block">Lembar rincian riil yang ditandatangani Bendahara & PPK.</span>
+                        <!-- 3. Rincian Biaya Perjalanan Dinas / RAB Riil (Maks 2 MB) -->
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-800">3. Rincian Biaya Perjalanan Dinas / RAB Riil (Scan/PDF)</label>
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold shrink-0">Maks. 2 MB / file</span>
+                            </div>
+                            <input type="file" name="file_rincian[]" multiple accept=".pdf,.jpg,.jpeg,.png"
+                                   data-max-mb="2" onchange="cekUkuranFile(this)"
+                                   class="spj-file-input w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                            <p class="text-[10px] text-slate-500">Lembar rincian riil yang ditandatangani Bendahara & PPK (<strong>maks. 2 MB per file</strong>).</p>
+                            <p class="file-warning hidden text-[11px] font-bold text-rose-600 mt-1"></p>
                         </div>
 
-                        <!-- 4. SPTJM Bermaterai -->
-                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                            <label class="block text-xs font-bold text-slate-700">4. SPTJM Bermaterai (Scan/PDF)</label>
-                            <input type="file" name="file_sptjm[]" multiple accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
-                            <span class="text-[10px] text-slate-400 block">Surat pernyataan mutlak bertandatangan pelaksana.</span>
+                        <!-- 4. SPTJM Bermaterai (Maks 2 MB) -->
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-800">4. SPTJM Bermaterai (Scan/PDF)</label>
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold shrink-0">Maks. 2 MB / file</span>
+                            </div>
+                            <input type="file" name="file_sptjm[]" multiple accept=".pdf,.jpg,.jpeg,.png"
+                                   data-max-mb="2" onchange="cekUkuranFile(this)"
+                                   class="spj-file-input w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                            <p class="text-[10px] text-slate-500">Surat pernyataan mutlak bertandatangan pelaksana (<strong>maks. 2 MB per file</strong>).</p>
+                            <p class="file-warning hidden text-[11px] font-bold text-rose-600 mt-1"></p>
                         </div>
 
-                        <!-- 5. Laporan Kegiatan Lengkap (Menyatu dengan Dokumentasi Foto) -->
-                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1 sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700">5. Laporan Hasil Kegiatan & Dokumentasi Foto (PDF/Docx)</label>
-                            <input type="file" name="file_laporan[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
-                            <span class="text-[10px] text-slate-400 block">Naskah laporan resmi beserta lampiran dokumentasi kegiatan (boleh 1 file PDF gabungan atau beberapa file terpisah).</span>
+                        <!-- 5. Laporan Hasil Kegiatan & Dokumentasi Foto (Maks 5 MB) -->
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 md:col-span-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-800">5. Laporan Hasil Kegiatan & Dokumentasi Foto (PDF/Docx)</label>
+                                <span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded text-[10px] font-bold shrink-0">Maks. 5 MB / file</span>
+                            </div>
+                            <input type="file" name="file_laporan[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                   data-max-mb="5" onchange="cekUkuranFile(this)"
+                                   class="spj-file-input w-full text-xs p-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none">
+                            <p class="text-[10px] text-slate-500">Naskah laporan resmi beserta lampiran dokumentasi kegiatan (boleh 1 file PDF gabungan atau beberapa file terpisah, <strong>maks. 5 MB per file</strong>).</p>
+                            <p class="file-warning hidden text-[11px] font-bold text-rose-600 mt-1"></p>
                         </div>
+
                     </div>
 
                     <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
@@ -406,7 +459,7 @@
     </div>
 </div>
 
-<!-- SCRIPT KALKULASI OTOMATIS BERDASARKAN DURASI HARI -->
+<!-- SCRIPT KALKULASI RAB & VALIDASI UKURAN FILE -->
 <script>
 const jumlahHari = {{ (int) ($trip->jumlah_hari ?: 1) }};
 
@@ -440,6 +493,33 @@ function hitungSemua() {
     // Total Keseluruhan (Grand Total)
     const grandTotal = transport + totalHotel + totalHarian + lainnya;
     document.getElementById('grandTotalDisplay').innerText = formatRupiah(grandTotal);
+}
+
+function cekUkuranFile(input) {
+    const maxMB = parseFloat(input.dataset.maxMb) || 2;
+    const maxBytes = maxMB * 1024 * 1024;
+    const warningEl = input.parentElement.querySelector('.file-warning');
+    const oversizedFiles = [];
+
+    Array.from(input.files).forEach(file => {
+        if (file.size > maxBytes) {
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            oversizedFiles.push(`"${file.name}" (${sizeMB} MB)`);
+        }
+    });
+
+    if (oversizedFiles.length > 0) {
+        const pesan = `Peringatan: Ukuran file melebihi batas maksimal ${maxMB} MB: ${oversizedFiles.join(', ')}. Silakan kompres atau pilih file lain.`;
+        warningEl.textContent = pesan;
+        warningEl.classList.remove('hidden');
+        input.classList.add('border-rose-500', 'bg-rose-50');
+        alert(pesan);
+        input.value = ''; // Kosongkan otomatis agar tidak terkirim
+    } else {
+        warningEl.textContent = '';
+        warningEl.classList.add('hidden');
+        input.classList.remove('border-rose-500', 'bg-rose-50');
+    }
 }
 
 // Jalankan kalkulasi saat halaman dibuka pertama kali
